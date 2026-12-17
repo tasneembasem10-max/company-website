@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="title.store">Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400&display=swap">
     <link rel="stylesheet" href="css/styles.css">
     <script src="Js/main.js" defer></script>
     <script src="Js/store.js" defer></script>
@@ -29,6 +32,54 @@
         <button type="button" id="theme-toggle" aria-label="Toggle dark mode" data-i18n-label="theme.label">🌙</button>
         <button type="button" id="lang-toggle" lang="ar" aria-label="التبديل إلى العربية">العربية</button>
     </header>
+
+    <main class="store">
+        <div class="store-head">
+            <p class="eyebrow" data-i18n="store.eyebrow">The collection</p>
+            <h1 data-i18n="store.title">Solvanta Store</h1>
+            <p data-i18n="store.intro">Hand-picked products, all in one place. Search, filter and find what you love.</p>
+        </div>
+
+        <!-- Tools: search, category, sort and view -->
+        <div class="store-toolbar">
+            <div class="field field-search">
+                <label for="search" data-i18n="store.search.label">Search</label>
+                <input type="search" id="search" autocomplete="off" placeholder="Search products…" data-i18n-placeholder="store.search.placeholder">
+            </div>
+
+            <div class="field is-loading" id="category-field">
+                <label for="category" data-i18n="store.category.label">Category</label>
+                <span class="skeleton skeleton-select" aria-hidden="true"></span>
+                <select id="category">
+                    <option value="all" data-i18n="store.category.all">All</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="sort" data-i18n="store.sort.label">Sort by price</label>
+                <select id="sort">
+                    <option value="none" data-i18n="store.sort.none">Featured</option>
+                    <option value="asc" data-i18n="store.sort.asc">Price: low to high</option>
+                    <option value="desc" data-i18n="store.sort.desc">Price: high to low</option>
+                </select>
+            </div>
+
+            <div class="view-toggle" role="group" aria-label="View" data-i18n-label="store.view.label">
+                <button type="button" id="view-grid" aria-pressed="true" aria-label="Grid view" data-i18n-label="store.view.grid">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+                </button>
+                <button type="button" id="view-list" aria-pressed="false" aria-label="List view" data-i18n-label="store.view.list">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="4" height="4" rx="1"/><rect x="4" y="15" width="4" height="4" rx="1"/><path d="M11 7h9M11 17h9"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages: loading, error (and later: no results) -->
+        <div class="store-state" id="store-state" role="status"></div>
+
+        <!-- Products: store.js fills this list -->
+        <ul class="products is-grid" id="products" aria-label="Products" data-i18n-label="store.products.label"></ul>
+    </main>
 
     <!-- Shared footer: its content is written once, in Js/main.js -->
     <footer class="site-footer"></footer>

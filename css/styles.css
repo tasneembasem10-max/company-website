@@ -29,6 +29,7 @@
 
     --color-shadow: #2a2d5c2e;  /* soft shadow */
     --mystery-bg: #15163a;      /* hidden projects panel */
+    --product-image-bg: #ffffff; /* API photos have white backgrounds */
 
     /* ---------- Spacing & shape ---------- */
     --space: 1rem;
@@ -67,6 +68,7 @@
 
     --color-shadow: #00000099;
     --mystery-bg: #05060f;
+    --product-image-bg: #ecebf3;
 
     color-scheme: dark;
 }
@@ -1914,6 +1916,429 @@ header button:hover {
 @keyframes panel-in {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: none; }
+}
+
+/* =====================================================
+   Store page
+   ===================================================== */
+.store {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: calc(var(--space) * 3) var(--space) calc(var(--space) * 5);
+}
+
+.store-head {
+    text-align: center;
+}
+
+.store-head h1 {
+    margin: calc(var(--space) * 0.75) 0;
+    font-family: "Josefin Sans", "Century Gothic", sans-serif;
+    font-weight: 300;
+    font-size: clamp(2.2rem, 4vw + 1rem, 3.5rem);
+    line-height: 1.15;
+}
+
+.store-head > p:last-child {
+    max-width: 52ch;
+    margin: 0 auto;
+    line-height: 1.7;
+    color: var(--color-muted);
+}
+
+/* ---------- Toolbar ---------- */
+.store-toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space);
+    align-items: end;
+    margin-block: calc(var(--space) * 2.5) calc(var(--space) * 2);
+    padding: calc(var(--space) * 1.25);
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 3);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.field label {
+    display: block;
+    margin-bottom: 0.35em;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5em 0.9em;
+    font: inherit;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 1.5);
+    transition:
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.field input::placeholder {
+    color: var(--color-muted);
+}
+
+.field input:hover,
+.field select:hover {
+    border-color: var(--logo-ribbon-mid);
+}
+
+/* A clear ring around the field you are typing in */
+.field input:focus-visible,
+.field select:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--logo-gold) 18%, transparent);
+}
+
+/* Category filter: a skeleton until the categories arrive */
+.field .skeleton-select {
+    display: none;
+    height: 44px;
+    border-radius: calc(var(--radius) * 1.5);
+}
+
+.field.is-loading .skeleton-select { display: block; }
+.field.is-loading select { display: none; }
+
+/* Grid / list switch */
+.view-toggle {
+    display: flex;
+    gap: 4px;
+    justify-self: start;
+    padding: 4px;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 1.5);
+}
+
+.view-toggle button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition:
+        color 200ms ease,
+        background-color 200ms ease;
+}
+
+.view-toggle button:hover {
+    color: var(--color-text);
+}
+
+.view-toggle button[aria-pressed="true"] {
+    color: var(--color-bg);
+    background-color: var(--color-primary);
+}
+
+.view-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Products ---------- */
+.products {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.products.is-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: calc(var(--space) * 1.5);
+}
+
+.product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 2.5);
+    transition:
+        transform 250ms ease,
+        box-shadow 250ms ease,
+        border-color 250ms ease;
+}
+
+.product-card:not(.skeleton-card):hover,
+.product-card:has(:focus-visible) {
+    transform: translateY(-6px);
+    border-color: var(--logo-gold);
+    box-shadow: 0 24px 48px -24px var(--color-shadow);
+}
+
+/* The keyboard ring goes around the whole card, not just the title */
+.product-card:has(.product-open:focus-visible) {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.product-media {
+    display: grid;
+    place-items: center;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background-color: var(--product-image-bg);
+}
+
+/* Every photo sits in the same frame, whatever its own size */
+.product-media img {
+    position: absolute;
+    inset: calc(var(--space) * 1.25);
+    width: calc(100% - var(--space) * 2.5);
+    height: calc(100% - var(--space) * 2.5);
+    object-fit: contain;
+    transition: transform 250ms ease;
+}
+
+.product-card:hover .product-media img {
+    transform: scale(1.05);
+}
+
+.product-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.4em;
+    padding: calc(var(--space) * 1.1) calc(var(--space) * 1.25) calc(var(--space) * 1.25);
+}
+
+.product-category {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+[lang="ar"] .product-category {
+    letter-spacing: 0;
+    font-size: 0.8rem;
+}
+
+.product-title {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.45;
+}
+
+.product-open {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2; /* the standard name, for browsers that support it */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    color: var(--color-text);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+/* An invisible layer over the whole card, so a click anywhere opens the product */
+.product-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+/* The card shows the focus ring instead (see .product-card:has(...) above) */
+.product-open:focus-visible {
+    outline: none;
+}
+
+.product-rating {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+}
+
+.rating-visible {
+    color: var(--logo-gold);
+    font-weight: 600;
+}
+
+.product-price {
+    margin: auto 0 0;
+    padding-top: 0.4em;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+/* ---------- Skeleton (loading) ---------- */
+.skeleton {
+    display: block;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg,
+        var(--color-border) 25%,
+        color-mix(in srgb, var(--color-border) 35%, var(--color-surface)) 50%,
+        var(--color-border) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-card .product-media {
+    background-color: var(--color-surface);
+}
+
+.skeleton-image {
+    width: 70%;
+    height: 70%;
+}
+
+.skeleton-card .product-body {
+    gap: 0.65em;
+}
+
+.skeleton-line {
+    height: 1em;
+    width: 100%;
+}
+
+.skeleton-short  { width: 40%; height: 0.75em; }
+.skeleton-medium { width: 70%; }
+.skeleton-rating { width: 35%; height: 0.85em; }
+.skeleton-price  { width: 30%; height: 1.4em; margin-top: auto; }
+
+@keyframes skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+/* ---------- Messages (error) ---------- */
+.state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5em;
+    max-width: 460px;
+    margin: 0 auto calc(var(--space) * 2);
+    padding: calc(var(--space) * 2.5) calc(var(--space) * 1.5);
+    text-align: center;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 3);
+}
+
+.state-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 0.3em;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--logo-gold) 16%, transparent);
+    border-radius: 50%;
+}
+
+.state-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.state-hint {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.state-button {
+    min-height: 44px;
+    margin-top: 0.8em;
+    padding: 0.6em 1.6em;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-bg);
+    background-color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        transform 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.state-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -14px var(--color-shadow);
+}
+
+.state-button.is-loading {
+    cursor: progress;
+    opacity: 0.75;
+    transform: none;
+}
+
+@media (min-width: 600px) {
+    .product-media {
+        aspect-ratio: 1;
+    }
+
+    .store-toolbar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .field-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store {
+        padding-top: calc(var(--space) * 5);
+    }
+
+    .store-toolbar {
+        grid-template-columns: 2fr 1fr 1fr auto;
+    }
+
+    .field-search {
+        grid-column: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card:not(.skeleton-card):hover,
+    .product-card:has(:focus-visible),
+    .product-card:hover .product-media img,
+    .state-button:hover {
+        transform: none;
+    }
 }
 
 /* =====================================================

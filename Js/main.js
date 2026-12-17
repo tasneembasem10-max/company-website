@@ -263,6 +263,14 @@ function applyLanguage(lang) {
         }
     });
 
+    // 3b. placeholder (hint text inside an input)
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
+        const key = element.dataset.i18nPlaceholder;
+        if (text[key]) {
+            element.placeholder = text[key];
+        }
+    });
+
     // 4. The language button offers the other language
     langToggle.textContent = text['lang.button'];
     langToggle.lang = text['lang.buttonLang'];
