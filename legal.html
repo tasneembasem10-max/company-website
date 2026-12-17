@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="title.legal">Terms &amp; Policies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400&display=swap">
     <link rel="stylesheet" href="css/styles.css">
     <script src="Js/main.js" defer></script>
     <script src="Js/legal.js" defer></script>
@@ -26,6 +29,91 @@
         <button type="button" id="theme-toggle" aria-label="Toggle dark mode" data-i18n-label="theme.label">🌙</button>
         <button type="button" id="lang-toggle" lang="ar" aria-label="التبديل إلى العربية">العربية</button>
     </header>
+
+    <main class="legal">
+        <div class="legal-head">
+            <p class="eyebrow" data-i18n="legal.eyebrow">Legal</p>
+            <h1 data-i18n="legal.title">Terms &amp; Policies</h1>
+            <p data-i18n="legal.intro">Clear, simple and honest: how we treat your data, and what we expect when you use our website.</p>
+        </div>
+
+        <div class="legal-tabs" role="tablist" aria-label="Legal documents" data-i18n-label="legal.tabs.label">
+            <button type="button" role="tab" id="tab-privacy" aria-controls="privacy" aria-selected="true" data-i18n="legal.tab.privacy">Privacy Policy</button>
+            <button type="button" role="tab" id="tab-terms" aria-controls="terms" aria-selected="false" tabindex="-1" data-i18n="legal.tab.terms">Terms and Conditions</button>
+        </div>
+
+        <section class="legal-panel" role="tabpanel" id="privacy" aria-labelledby="tab-privacy" tabindex="0">
+            <h2 data-i18n="privacy.title">Privacy Policy</h2>
+            <p class="legal-updated" data-i18n="legal.updated">Last updated: December 17, 2026</p>
+            <p class="legal-lead" data-i18n="privacy.lead">Your trust matters more to us than any line of code. This policy explains, in plain words, what we collect and why.</p>
+            <ol class="legal-list">
+                    <li>
+                        <h3 data-i18n="privacy.collect.title">Information we collect</h3>
+                        <p data-i18n="privacy.collect.text">We only collect what we need: the details you choose to send us, like your name and email when you write to us, and basic anonymous data such as the pages you visit and the type of device you use.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="privacy.use.title">How we use it</h3>
+                        <p data-i18n="privacy.use.text">To answer your messages, deliver the services you ask for, and make our website better. We never sell your data, to anyone, ever.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="privacy.storage.title">Cookies and local storage</h3>
+                        <p data-i18n="privacy.storage.text">We use your browser’s local storage only to remember your choices, like the theme, the language and the items in your cart. We don’t use tracking cookies.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="privacy.sharing.title">Sharing your information</h3>
+                        <p data-i18n="privacy.sharing.text">We share information only with trusted providers that help us run our services, such as hosting, and only when it’s needed, or when the law requires it.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="privacy.security.title">Keeping it safe</h3>
+                        <p data-i18n="privacy.security.text">We protect your information with modern security practices, and we keep it only for as long as we really need it.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="privacy.rights.title">Your rights</h3>
+                        <p data-i18n="privacy.rights.text">You can ask to see, correct or delete your data at any time. Just write to us and we’ll take care of it.</p>
+                    </li>
+            </ol>
+        </section>
+
+        <section class="legal-panel" role="tabpanel" id="terms" aria-labelledby="tab-terms" tabindex="0" hidden>
+            <h2 data-i18n="terms.title">Terms and Conditions</h2>
+            <p class="legal-updated" data-i18n="legal.updated">Last updated: December 17, 2026</p>
+            <p class="legal-lead" data-i18n="terms.lead">A few simple rules that keep this website fair and safe for everyone.</p>
+            <ol class="legal-list">
+                    <li>
+                        <h3 data-i18n="terms.accept.title">Accepting these terms</h3>
+                        <p data-i18n="terms.accept.text">By using this website, you agree to these terms. If you don’t agree with them, please don’t use the site.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="terms.use.title">Using the website</h3>
+                        <p data-i18n="terms.use.text">Please use the site legally and respectfully. Don’t try to break it, overload it, or use it to harm others.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="terms.store.title">The Solvanta Store</h3>
+                        <p data-i18n="terms.store.text">The products and prices in our store come from a demo product service and are for display only. No real orders are placed and no payments are taken.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="terms.ip.title">Intellectual property</h3>
+                        <p data-i18n="terms.ip.text">The Solvanta name, logo, designs and content belong to Solvanta. Please don’t copy or reuse them without our permission.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="terms.liability.title">Limitation of liability</h3>
+                        <p data-i18n="terms.liability.text">We work hard to keep the site accurate and available, but it is provided “as is”, and we can’t promise it will always be free of errors.</p>
+                    </li>
+                    <li>
+                        <h3 data-i18n="terms.changes.title">Changes to these terms</h3>
+                        <p data-i18n="terms.changes.text">We may update these terms from time to time. The date at the top of this page always shows the latest version.</p>
+                    </li>
+            </ol>
+        </section>
+
+        <aside class="legal-contact" aria-labelledby="legal-contact-title">
+            <h2 id="legal-contact-title" data-i18n="legal.contact.title">Questions about any of this?</h2>
+            <p>
+                <span data-i18n="legal.contact.text">We’re happy to explain. Write to us at</span>
+                <a href="mailto:hello@solvanta.com">hello@solvanta.com</a>
+            </p>
+        </aside>
+    </main>
 
     <!-- Shared footer: its content is written once, in Js/main.js -->
     <footer class="site-footer"></footer>

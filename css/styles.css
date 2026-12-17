@@ -1707,6 +1707,216 @@ header button:hover {
 }
 
 /* =====================================================
+   Legal page: Privacy Policy & Terms and Conditions
+   ===================================================== */
+.legal {
+    width: 100%;
+    max-width: 860px;
+    margin-inline: auto;
+    padding: calc(var(--space) * 3) var(--space) calc(var(--space) * 5);
+}
+
+.legal-head {
+    text-align: center;
+}
+
+.legal-head h1 {
+    margin: calc(var(--space) * 0.75) 0;
+    font-family: "Josefin Sans", "Century Gothic", sans-serif;
+    font-weight: 300;
+    font-size: clamp(2.2rem, 4vw + 1rem, 3.5rem);
+    line-height: 1.15;
+}
+
+.legal-head > p:last-child {
+    max-width: 52ch;
+    margin: 0 auto;
+    line-height: 1.7;
+    color: var(--color-muted);
+}
+
+/* ---------- Tabs ---------- */
+.legal-tabs {
+    display: flex;
+    gap: 4px;
+    margin: calc(var(--space) * 2.5) auto calc(var(--space) * 2);
+    padding: 4px;
+    width: fit-content;
+    max-width: 100%;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+}
+
+.legal-tabs [role="tab"] {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.5em 0.9em;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-muted);
+    background-color: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        color 200ms ease,
+        background-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.legal-tabs [role="tab"]:hover {
+    color: var(--color-text);
+}
+
+.legal-tabs [role="tab"][aria-selected="true"] {
+    color: var(--color-bg);
+    background-color: var(--color-primary);
+    box-shadow: 0 8px 20px -10px var(--color-shadow);
+}
+
+/* ---------- Panels ---------- */
+.legal-panel {
+    padding: calc(var(--space) * 1.5);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 3);
+}
+
+.legal-panel[hidden] {
+    display: none;
+}
+
+.legal-panel h2 {
+    margin: 0;
+    font-family: "Josefin Sans", "Century Gothic", sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 2vw + 1rem, 2.2rem);
+}
+
+.legal-updated {
+    margin: 0.4em 0 0;
+    font-size: 0.85rem;
+    color: var(--color-primary);
+}
+
+.legal-lead {
+    margin: var(--space) 0 calc(var(--space) * 1.5);
+    padding-bottom: calc(var(--space) * 1.5);
+    border-bottom: 1px solid var(--color-border);
+    line-height: 1.8;
+    color: var(--color-muted);
+}
+
+/* Numbered sections: 01, 02, 03… in gold */
+.legal-list {
+    display: grid;
+    gap: calc(var(--space) * 1.5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: legal;
+}
+
+.legal-list li {
+    position: relative;
+    padding-inline-start: 3.2rem;
+    counter-increment: legal;
+}
+
+.legal-list li::before {
+    content: counter(legal, decimal-leading-zero);
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.1em;
+    font-family: "Josefin Sans", "Century Gothic", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--logo-gold);
+}
+
+.legal-list h3 {
+    margin: 0 0 0.35em;
+    font-size: 1.05rem;
+    color: var(--color-text);
+}
+
+.legal-list p {
+    margin: 0;
+    line-height: 1.8;
+    color: var(--color-muted);
+}
+
+/* ---------- Questions box ---------- */
+.legal-contact {
+    margin-top: calc(var(--space) * 2);
+    padding: calc(var(--space) * 1.5);
+    text-align: center;
+    border: 1px solid color-mix(in srgb, var(--logo-gold) 45%, var(--color-border));
+    border-radius: calc(var(--radius) * 3);
+    background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--logo-gold) 15%, transparent), transparent 70%),
+        var(--color-surface);
+}
+
+.legal-contact h2 {
+    margin: 0 0 0.3em;
+    font-size: 1.15rem;
+}
+
+.legal-contact p {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.legal-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    text-underline-offset: 4px;
+}
+
+@media (min-width: 768px) {
+    .legal {
+        padding-top: calc(var(--space) * 5);
+    }
+
+    .legal-panel {
+        padding: calc(var(--space) * 3);
+    }
+
+    .legal-tabs [role="tab"] {
+        padding-inline: 1.4em;
+        font-size: 1rem;
+    }
+
+    .legal-list li {
+        padding-inline-start: 4rem;
+    }
+
+    .legal-list li::before {
+        font-size: 1.8rem;
+    }
+}
+
+/* Gentle fade when switching tabs */
+@media (prefers-reduced-motion: no-preference) {
+    .legal-panel:not([hidden]) {
+        animation: panel-in 300ms ease;
+    }
+}
+
+@keyframes panel-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* =====================================================
    Shared footer (all pages)
    ===================================================== */
 
