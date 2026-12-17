@@ -37,6 +37,22 @@ const storeTranslations = {
         'store.close': 'Close',
         'store.description': 'Description',
         'store.addToCart': 'Add to cart',
+        'store.adding': 'Adding…',
+        'store.added': 'Added',
+        'store.cart.added': '"{title}" was added to your cart',
+        'store.cart.title': 'Your cart',
+        'store.cart.empty': 'Your cart is empty',
+        'store.cart.emptyHint': 'Find something you love in the store.',
+        'store.cart.continue': 'Continue shopping',
+        'store.cart.quantity': 'Quantity',
+        'store.cart.decrease': 'Decrease quantity of {title}',
+        'store.cart.increase': 'Increase quantity of {title}',
+        'store.cart.remove': 'Remove {title}',
+        'store.cart.quantityNow': '{title}: quantity {quantity}',
+        'store.cart.removed': '{title} was removed from your cart',
+        'store.cart.total': 'Total',
+        'store.cart.button': 'Cart, {count} items',
+        'store.cart.buttonOne': 'Cart, 1 item',
         'category.electronics': 'Electronics',
         'category.jewelery': 'Jewelry',
         "category.men's clothing": "Men's clothing",
@@ -75,6 +91,22 @@ const storeTranslations = {
         'store.close': 'إغلاق',
         'store.description': 'الوصف',
         'store.addToCart': 'أضف إلى السلة',
+        'store.adding': 'جارٍ الإضافة…',
+        'store.added': 'تمت الإضافة',
+        'store.cart.added': 'أُضيف «{title}» إلى سلتك',
+        'store.cart.title': 'سلتك',
+        'store.cart.empty': 'سلتك فارغة',
+        'store.cart.emptyHint': 'اعثر على شيء تحبه في المتجر.',
+        'store.cart.continue': 'متابعة التسوق',
+        'store.cart.quantity': 'الكمية',
+        'store.cart.decrease': 'إنقاص كمية {title}',
+        'store.cart.increase': 'زيادة كمية {title}',
+        'store.cart.remove': 'إزالة {title}',
+        'store.cart.quantityNow': '{title}: الكمية {quantity}',
+        'store.cart.removed': 'أُزيل {title} من سلتك',
+        'store.cart.total': 'المجموع',
+        'store.cart.button': 'السلة، عدد المنتجات: {count}',
+        'store.cart.buttonOne': 'السلة، منتج واحد',
         'category.electronics': 'إلكترونيات',
         'category.jewelery': 'مجوهرات',
         "category.men's clothing": 'ملابس رجالية',
@@ -587,6 +619,8 @@ const modalOpeners = new Map(); // which button opened which dialog
 function openModal(dialog, opener) {
     modalOpeners.set(dialog, opener);
     dialog.showModal();
+    // Always start at the top (focusing the close button can scroll the content a little)
+    dialog.querySelector('.modal-inner').scrollTop = 0;
 }
 
 document.querySelectorAll('dialog.modal').forEach((dialog) => {
@@ -634,10 +668,8 @@ function openProduct(id, opener) {
     document.getElementById('detail-rating').replaceChildren(...createRating(product));
     document.getElementById('detail-price').textContent = priceFormat.format(product.price);
     document.getElementById('detail-description').textContent = product.description;
-    document.getElementById('detail-add').dataset.id = product.id; // for the cart (stage 4)
-
-    // Start at the top, even if the last product was scrolled down
-    productDialog.querySelector('.modal-inner').scrollTop = 0;
+    document.getElementById('detail-add').dataset.id = product.id; // which product to add
+    resetAddButton(); // a fresh "Add to cart" for each product
 
     openModal(productDialog, opener);
     console.log(`[product] opened ${product.id}`);
@@ -656,5 +688,309 @@ productsList.addEventListener('click', (event) => {
 langToggle.addEventListener('click', () => {
     if (allProducts.length) {
         renderProducts();
+    }
+});
+
+
+// ========== Cart: kept in JavaScript and saved in localStorage ==========
+// The API does not keep carts, so we do. Each item keeps its own title, price and image,
+// so the cart can still be shown even if the products fail to load next time.
+const CART_KEY = 'cart';
+const cartButton = document.getElementById('cart-button');
+const cartCount = document.getElementById('cart-count');
+const cartDialog = document.getElementById('cart-dialog');
+const cartContent = document.getElementById('cart-content');
+const cartTitleCount = document.getElementById('cart-title-count');
+const cartStatus = document.getElementById('cart-status');
+
+function loadCart() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(CART_KEY));
+        return Array.isArray(saved) ? saved.filter((item) => item && item.id && item.quantity > 0) : [];
+    } catch {
+        return []; // broken data in storage: start with an empty cart
+    }
+}
+
+let cart = loadCart();
+
+function saveCart() {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function getItemCount() {
+    return cart.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function getTotal() {
+    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+
+function updateCartCount(animate = false) {
+    const count = getItemCount();
+    cartCount.textContent = count;
+    cartCount.classList.toggle('is-empty', count === 0); // no badge on an empty cart
+
+    // The button is an icon only, so its label carries the number for screen readers
+    cartButton.setAttribute('aria-label',
+        count === 1 ? t('store.cart.buttonOne') : t('store.cart.button', { count }));
+
+    if (animate) {
+        // Restart the little "bump" animation, even if it is still running
+        cartButton.classList.remove('is-bumping');
+        void cartButton.offsetWidth;
+        cartButton.classList.add('is-bumping');
+    }
+}
+
+cartButton.addEventListener('animationend', () => cartButton.classList.remove('is-bumping'));
+langToggle.addEventListener('click', () => updateCartCount()); // label in the new language
+
+function addToCart(product) {
+    const item = cart.find((entry) => entry.id === product.id);
+    if (item) {
+        item.quantity += 1; // already in the cart: one more, not a second line
+    } else {
+        cart.push({
+            id: product.id,
+            title: product.title,
+            price: product.price,
+            image: product.image,
+            quantity: 1
+        });
+    }
+    saveCart();
+    console.log(`[cart] added product ${product.id}`);
+    // The count in the corner is updated when the flying picture lands (see flyToCart)
+}
+
+updateCartCount(); // the right number from the start
+
+
+// ========== "Add to cart": Adding… → ✓ Added → modal closes → picture flies to the cart ==========
+const addButton = document.getElementById('detail-add');
+const addLabel = addButton.querySelector('.add-label');
+const detailStatus = document.getElementById('detail-status');
+let addTimer;
+
+function setAddButton(state) {
+    const keys = { idle: 'store.addToCart', loading: 'store.adding', added: 'store.added' };
+    addButton.classList.toggle('is-loading', state === 'loading');
+    addButton.classList.toggle('is-added', state === 'added');
+    addButton.setAttribute('aria-disabled', state !== 'idle'); // no double adds
+    addLabel.dataset.i18n = keys[state];
+    addLabel.textContent = t(keys[state]);
+}
+
+function resetAddButton() {
+    clearTimeout(addTimer);
+    setAddButton('idle');
+    detailStatus.textContent = '';
+}
+
+addButton.addEventListener('click', () => {
+    if (addButton.getAttribute('aria-disabled') === 'true') return;
+
+    const product = allProducts.find((item) => item.id === Number(addButton.dataset.id));
+    if (!product) return;
+
+    // Adding is instant here, so a short pause lets the user see that something happens
+    setAddButton('loading');
+    clearTimeout(addTimer);
+    addTimer = setTimeout(() => {
+        addToCart(product);
+        setAddButton('added');
+        detailStatus.textContent = t('store.cart.added', { title: product.title });
+
+        // Let "✓ Added" be seen for a moment, then close and fly to the cart
+        addTimer = setTimeout(flyToCart, 700);
+    }, 400);
+});
+
+// A copy of the product picture flies from the modal to the cart button, on a soft curve
+function flyToCart() {
+    const image = document.getElementById('detail-image');
+    const from = image.getBoundingClientRect();
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Closed already (e.g. Esc), or the user prefers less motion: no flight, just the count
+    if (!productDialog.open || reduceMotion || from.width === 0) {
+        productDialog.close();
+        updateCartCount(true);
+        return;
+    }
+
+    const flyer = createElement('img', 'fly-image');
+    flyer.src = image.src;
+    flyer.alt = '';
+    flyer.style.left = `${from.left}px`;  // set from JS: the position is only known now
+    flyer.style.top = `${from.top}px`;
+    flyer.style.width = `${from.width}px`;
+    flyer.style.height = `${from.height}px`;
+    document.body.append(flyer);
+
+    productDialog.close(); // the page and the cart button come into clear view
+
+    const to = cartButton.getBoundingClientRect();
+    const moveX = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const moveY = (to.top + to.height / 2) - (from.top + from.height / 2);
+
+    const flight = flyer.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${moveX * 0.45}px, ${moveY * 0.45 - 120}px) scale(0.5)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${moveX}px, ${moveY}px) scale(0.08)`, opacity: 0.4 }
+    ], { duration: 750, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' });
+
+    // Landed: the cart bumps and the number grows.
+    // The timer is a safety net in case the animation never finishes (e.g. a hidden tab).
+    let landed = false;
+    const land = () => {
+        if (landed) return;
+        landed = true;
+        flyer.remove();
+        updateCartCount(true);
+    };
+    flight.onfinish = land;
+    setTimeout(land, 1000);
+}
+
+
+// ========== Cart modal ==========
+function createIcon(pathData) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', pathData);
+    svg.append(path);
+    return svg;
+}
+
+function createCartButton(action, label, content) {
+    const button = createElement('button', action === 'remove' ? 'remove-button' : 'qty-button');
+    button.type = 'button';
+    button.dataset.action = action;
+    button.setAttribute('aria-label', label);
+    button.append(content);
+    return button;
+}
+
+function createCartItem(item) {
+    const row = createElement('li', 'cart-item');
+    row.dataset.id = item.id;
+
+    const image = createElement('img', 'cart-image');
+    image.src = item.image;
+    image.alt = '';
+    image.width = 64;
+    image.height = 64;
+
+    const info = createElement('div', 'cart-info');
+    const title = createElement('p', 'cart-item-title', item.title);
+    title.lang = 'en';
+    title.dir = 'auto';
+    const price = createElement('p', 'cart-item-price', priceFormat.format(item.price));
+    info.append(title, price);
+
+    // − 2 +
+    const quantity = createElement('div', 'cart-qty');
+    const decrease = createCartButton('decrease', t('store.cart.decrease', { title: item.title }), '−');
+    decrease.disabled = item.quantity === 1; // removing is the trash button's job
+    const value = createElement('span', 'qty-value');
+    value.append(createElement('span', 'visually-hidden', t('store.cart.quantity') + ' '), String(item.quantity));
+    const increase = createCartButton('increase', t('store.cart.increase', { title: item.title }), '+');
+    quantity.append(decrease, value, increase);
+
+    const lineTotal = createElement('p', 'cart-line-total', priceFormat.format(item.price * item.quantity));
+
+    const remove = createCartButton('remove', t('store.cart.remove', { title: item.title }),
+        createIcon('M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5'));
+
+    row.append(image, info, remove, quantity, lineTotal);
+    return row;
+}
+
+function renderCart() {
+    cartTitleCount.textContent = cart.length ? `(${getItemCount()})` : '';
+
+    // Empty cart
+    if (!cart.length) {
+        const box = createElement('div', 'state-box cart-empty');
+        const icon = createElement('span', 'state-icon');
+        icon.append(createIcon('M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0'));
+        const title = createElement('p', 'state-title', t('store.cart.empty'));
+        const hint = createElement('p', 'state-hint', t('store.cart.emptyHint'));
+        const continueButton = createElement('button', 'state-button', t('store.cart.continue'));
+        continueButton.type = 'button';
+        continueButton.addEventListener('click', () => cartDialog.close());
+        box.append(icon, title, hint, continueButton);
+        cartContent.replaceChildren(box);
+        return;
+    }
+
+    const list = createElement('ul', 'cart-list');
+    list.append(...cart.map(createCartItem));
+
+    const summary = createElement('div', 'cart-summary');
+    summary.append(
+        createElement('span', 'cart-total-label', t('store.cart.total')),
+        createElement('strong', 'cart-total', priceFormat.format(getTotal()))
+    );
+
+    cartContent.replaceChildren(list, summary);
+}
+
+cartButton.setAttribute('aria-haspopup', 'dialog');
+cartButton.addEventListener('click', () => {
+    renderCart();
+    cartStatus.textContent = '';
+    openModal(cartDialog, cartButton);
+    console.log('[cart] opened');
+});
+
+// One listener for all the cart buttons (the list is rebuilt after every change)
+cartContent.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action]');
+    if (!button || button.disabled) return;
+
+    const id = Number(button.closest('.cart-item').dataset.id);
+    const index = cart.findIndex((item) => item.id === id);
+    const item = cart[index];
+    const action = button.dataset.action;
+
+    if (action === 'increase' || action === 'decrease') {
+        item.quantity += action === 'increase' ? 1 : -1;
+        console.log(`[cart] product ${id} quantity = ${item.quantity}`);
+        cartStatus.textContent = t('store.cart.quantityNow', { title: item.title, quantity: item.quantity });
+    } else if (action === 'remove') {
+        cart.splice(index, 1);
+        console.log(`[cart] removed product ${id}`);
+        cartStatus.textContent = t('store.cart.removed', { title: item.title });
+    }
+
+    saveCart();
+    updateCartCount();
+    renderCart();
+
+    // Keep the keyboard focus in a sensible place after the list was rebuilt
+    if (action === 'remove') {
+        const rows = cartContent.querySelectorAll('.cart-item');
+        const nextRow = rows[index] || rows[index - 1]; // the next item, or the one before
+        (nextRow ? nextRow.querySelector('.remove-button') : cartContent.querySelector('.state-button'))?.focus();
+    } else {
+        const row = cartContent.querySelector(`.cart-item[data-id="${id}"]`);
+        const sameButton = row.querySelector(`[data-action="${action}"]`);
+        // "−" turns off at 1, so then go to "+" instead
+        (sameButton.disabled ? row.querySelector('[data-action="increase"]') : sameButton).focus();
+    }
+});
+
+// The cart changed in another tab: follow it
+window.addEventListener('storage', (event) => {
+    if (event.key === CART_KEY) {
+        cart = loadCart();
+        updateCartCount();
+        if (cartDialog.open) renderCart();
     }
 });

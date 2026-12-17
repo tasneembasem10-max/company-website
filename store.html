@@ -26,9 +26,6 @@
             </ul>
         </nav>
 
-        <button type="button" id="cart-button">
-            <span data-i18n="cart">Cart</span> <span id="cart-count">0</span>
-        </button>
         <button type="button" id="theme-toggle" aria-label="Toggle dark mode" data-i18n-label="theme.label">🌙</button>
         <button type="button" id="lang-toggle" lang="ar" aria-label="التبديل إلى العربية">العربية</button>
     </header>
@@ -87,6 +84,12 @@
         <nav class="pagination" id="pagination" aria-label="Pagination" data-i18n-label="store.pagination.label" hidden></nav>
     </main>
 
+    <!-- Floating cart button (bottom corner). Its label says how many items are inside. -->
+    <button type="button" class="cart-fab" id="cart-button" aria-label="Cart, 0 items" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+        <span class="cart-badge is-empty" id="cart-count" aria-hidden="true">0</span>
+    </button>
+
     <!-- Product details: store.js fills it each time a product is opened -->
     <dialog class="modal" id="product-dialog" data-name="product" aria-labelledby="detail-title">
         <div class="modal-inner">
@@ -109,11 +112,30 @@
                     <p class="detail-description" id="detail-description" lang="en" dir="auto"></p>
 
                     <button type="button" class="add-to-cart" id="detail-add">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
-                        <span data-i18n="store.addToCart">Add to cart</span>
+                        <svg class="icon-bag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+                        <span class="spinner" aria-hidden="true"></span>
+                        <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        <span class="add-label" data-i18n="store.addToCart">Add to cart</span>
                     </button>
+                    <!-- Read out by screen readers after an add -->
+                    <p class="visually-hidden" id="detail-status" role="status"></p>
                 </div>
             </div>
+        </div>
+    </dialog>
+
+    <!-- Cart: store.js fills it each time it opens -->
+    <dialog class="modal cart-modal" id="cart-dialog" data-name="cart" aria-labelledby="cart-title">
+        <div class="modal-inner">
+            <div class="cart-head">
+                <h2 id="cart-title"><span data-i18n="store.cart.title">Your cart</span> <span id="cart-title-count"></span></h2>
+                <button type="button" class="modal-close" aria-label="Close" data-i18n-label="store.close">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+            <div id="cart-content"></div>
+            <!-- Read out by screen readers after a change -->
+            <p class="visually-hidden" id="cart-status" role="status"></p>
         </div>
     </dialog>
 
