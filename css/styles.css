@@ -1154,22 +1154,32 @@ header button:hover {
 }
 
 /* ---------- Live project ---------- */
-.store-mockup {
-    width: 86%;
+/* A real screenshot of the store, sitting like a browser window
+   that rises from the bottom of the card */
+.store-preview {
+    position: absolute;
+    top: 12%;
+    left: 8%; /* centred: same in both directions */
+    width: 84%;
     height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 1.25);
+    box-shadow: 0 18px 40px -18px var(--color-shadow);
+    transition: translate 250ms ease;
 }
 
-.m-window  { fill: var(--color-surface); stroke: var(--color-border); }
-.m-dot     { fill: var(--color-border); }
-.m-dot:first-of-type { fill: var(--logo-gold); }
-.m-search  { fill: var(--color-bg); stroke: var(--color-border); }
-.m-cart    { fill: var(--logo-gold); }
-.m-card    { fill: var(--color-bg); stroke: var(--color-border); }
-.m-product { fill: var(--logo-ribbon-mid); opacity: 0.7; }
-.m-line    { fill: var(--color-border); }
-.m-price   { fill: var(--logo-gold); opacity: 0.8; }
+/* One picture per theme */
+.preview-dark { display: none; }
+[data-theme="dark"] .preview-light { display: none; }
+[data-theme="dark"] .preview-dark { display: block; }
+
+.project-card.is-live:hover .store-preview,
+.project-card.is-live:has(:focus-visible) .store-preview {
+    translate: 0 -8px;
+}
 
 .project-link {
+    position: static; /* its ::after reaches up to the whole card */
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
@@ -1180,6 +1190,14 @@ header button:hover {
     font-weight: 600;
     color: var(--color-primary);
     text-decoration: none;
+}
+
+/* The whole card is clickable: an invisible layer of the link covers it */
+.project-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
 }
 
 .link-arrow {
@@ -1324,22 +1342,77 @@ header button:hover {
     color: var(--logo-tagline) !important;
 }
 
-/* hover: a tiny peek… but never the full secret */
-.project-card.is-secret:hover {
+/* Not available yet: muted colors, and the cursor says "can't click" */
+.project-card.is-secret {
+    cursor: not-allowed;
+    filter: saturate(0.35);
+    transition:
+        filter 250ms ease,
+        border-color 250ms ease,
+        box-shadow 250ms ease;
+}
+
+.project-card.is-secret .project-body {
+    opacity: 0.75;
+}
+
+/* hover or keyboard focus: a tiny peek… but never the full secret */
+.project-card.is-secret:hover,
+.project-card.is-secret:focus-visible {
+    filter: saturate(0.6);
     border-color: var(--logo-ribbon-mid);
     box-shadow: 0 24px 48px -28px var(--color-shadow);
 }
 
-.project-card.is-secret:hover .mystery-shapes {
+.project-card.is-secret:hover .mystery-shapes,
+.project-card.is-secret:focus-visible .mystery-shapes {
     filter: blur(7px);
 }
 
-.project-card.is-secret:hover .mystery-lock {
+.project-card.is-secret:hover .mystery-lock,
+.project-card.is-secret:focus-visible .mystery-lock {
     animation: lock-shake 600ms ease;
 }
 
-.project-card.is-secret:hover .redacted span {
+.project-card.is-secret:hover .redacted span,
+.project-card.is-secret:focus-visible .redacted span {
     animation: redacted-shimmer 1.4s ease-in-out infinite;
+}
+
+/* "Unavailable" tooltip: hover, keyboard focus, or a tap (.show-tooltip from landing.js) */
+.tooltip {
+    position: absolute;
+    z-index: 3;
+    top: 14px;
+    left: 50%; /* centred: the same in both directions, so no logical property needed */
+    translate: -50% 0;
+    padding: 0.4em 0.9em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--color-bg);
+    background-color: var(--color-text);
+    border-radius: 999px;
+    box-shadow: 0 10px 24px -10px var(--color-shadow);
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+    transition:
+        opacity 200ms ease,
+        transform 200ms ease;
+    pointer-events: none;
+}
+
+.project-card.is-secret:hover .tooltip,
+.project-card.is-secret:focus-visible .tooltip,
+.project-card.is-secret.show-tooltip .tooltip {
+    opacity: 1;
+    transform: none;
+}
+
+/* Esc hides it until the card is left */
+.project-card.is-secret.tooltip-dismissed .tooltip {
+    opacity: 0;
 }
 
 @keyframes scan {
@@ -3192,6 +3265,42 @@ body {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+/* =====================================================
+   Scroll animations for Services, Projects and Contact
+   (landing.js adds .is-visible once; Our Vision has its own, richer animation).
+   Only when JavaScript runs and motion is welcome; otherwise everything just shows.
+   ===================================================== */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .reveal .section-head,
+    .reveal .service-card,
+    .reveal .project-card,
+    .reveal .contact-main,
+    .reveal .contact-item {
+        opacity: 0;
+    }
+
+    /* "translate" (not "transform") moves them, so the hover lift still works afterwards */
+    .reveal.is-visible .section-head,
+    .reveal.is-visible .service-card,
+    .reveal.is-visible .project-card,
+    .reveal.is-visible .contact-main,
+    .reveal.is-visible .contact-item {
+        animation: reveal-up 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* The cards follow the title one after another */
+    .reveal.is-visible .contact-main { animation-delay: 300ms; }
+    .reveal.is-visible :is(.service-card, .project-card, .contact-item):nth-child(1) { animation-delay: 350ms; }
+    .reveal.is-visible :is(.service-card, .project-card, .contact-item):nth-child(2) { animation-delay: 600ms; }
+    .reveal.is-visible :is(.service-card, .project-card, .contact-item):nth-child(3) { animation-delay: 850ms; }
+    .reveal.is-visible :is(.service-card, .project-card, .contact-item):nth-child(4) { animation-delay: 1100ms; }
+}
+
+@keyframes reveal-up {
+    from { opacity: 0; translate: 0 60px; }
+    to   { opacity: 1; translate: 0 0; }
 }
 
 /* =====================================================

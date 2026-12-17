@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400&display=swap">
     <link rel="stylesheet" href="css/styles.css">
-    <script src="Js/main.js" defer></script>
-    <script src="Js/landing.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/landing.js" defer></script>
 </head>
 <body>
 
@@ -168,7 +168,7 @@
             </div>
         </section>
 
-        <section id="vision" class="vision" aria-labelledby="vision-title">
+        <section id="vision" class="vision reveal" aria-labelledby="vision-title">
             <div class="vision-grid">
 
                 <div class="vision-text">
@@ -273,7 +273,7 @@
             <p class="vision-quote" data-i18n="vision.quote">One small solution. Countless ripples of hope.</p>
         </section>
 
-        <section id="services" class="services" aria-labelledby="services-title">
+        <section id="services" class="services reveal" aria-labelledby="services-title">
             <div class="section-head">
                 <p class="eyebrow" data-i18n="services.eyebrow">What we do</p>
                 <h2 id="services-title" data-i18n="services.title">Our Services</h2>
@@ -315,7 +315,7 @@
             </ul>
         </section>
 
-        <section id="projects" class="projects" aria-labelledby="projects-title">
+        <section id="projects" class="projects reveal" aria-labelledby="projects-title">
             <div class="section-head">
                 <p class="eyebrow" data-i18n="projects.eyebrow">Our work</p>
                 <h2 id="projects-title" data-i18n="projects.title">Our Projects</h2>
@@ -326,31 +326,10 @@
 
                 <!-- Live project -->
                 <article class="project-card is-live">
-                    <div class="project-art" aria-hidden="true">
-                        <svg class="store-mockup" viewBox="0 0 320 190" focusable="false">
-                            <rect class="m-window" x="20" y="16" width="280" height="160" rx="10"/>
-                            <circle class="m-dot" cx="36" cy="30" r="3.5"/>
-                            <circle class="m-dot" cx="48" cy="30" r="3.5"/>
-                            <circle class="m-dot" cx="60" cy="30" r="3.5"/>
-                            <rect class="m-search" x="36" y="46" width="170" height="14" rx="7"/>
-                            <rect class="m-cart" x="252" y="44" width="32" height="18" rx="9"/>
-                            <rect class="m-card" x="36" y="74" width="56" height="86" rx="6"/>
-                            <rect class="m-card" x="100" y="74" width="56" height="86" rx="6"/>
-                            <rect class="m-card" x="164" y="74" width="56" height="86" rx="6"/>
-                            <rect class="m-card" x="228" y="74" width="56" height="86" rx="6"/>
-                            <circle class="m-product" cx="64" cy="102" r="14"/>
-                            <circle class="m-product" cx="128" cy="102" r="14"/>
-                            <circle class="m-product" cx="192" cy="102" r="14"/>
-                            <circle class="m-product" cx="256" cy="102" r="14"/>
-                            <rect class="m-line" x="44" y="126" width="40" height="5" rx="2.5"/>
-                            <rect class="m-line" x="108" y="126" width="40" height="5" rx="2.5"/>
-                            <rect class="m-line" x="172" y="126" width="40" height="5" rx="2.5"/>
-                            <rect class="m-line" x="236" y="126" width="40" height="5" rx="2.5"/>
-                            <rect class="m-price" x="44" y="140" width="22" height="7" rx="3.5"/>
-                            <rect class="m-price" x="108" y="140" width="22" height="7" rx="3.5"/>
-                            <rect class="m-price" x="172" y="140" width="22" height="7" rx="3.5"/>
-                            <rect class="m-price" x="236" y="140" width="22" height="7" rx="3.5"/>
-                        </svg>
+                    <!-- A real screenshot of the store: one for each theme (CSS shows the right one) -->
+                    <div class="project-art store-art">
+                        <img class="store-preview preview-light" src="images/store-preview-light.webp" alt="Preview of the Solvanta Store" data-i18n-alt="projects.store.preview" width="960" height="750" loading="lazy">
+                        <img class="store-preview preview-dark" src="images/store-preview-dark.webp" alt="Preview of the Solvanta Store" data-i18n-alt="projects.store.preview" width="960" height="750" loading="lazy">
                     </div>
                     <div class="project-body">
                         <p class="project-badge badge-live"><span class="badge-dot" aria-hidden="true"></span><span data-i18n="projects.live">Live</span></p>
@@ -361,7 +340,9 @@
                 </article>
 
                 <!-- Coming soon: kept secret on purpose -->
-                <article class="project-card is-secret">
+                <!-- Not available yet: can't be clicked, can get focus so keyboard users see the tooltip -->
+                <article class="project-card is-secret" tabindex="0" aria-disabled="true" aria-describedby="tooltip-02">
+                    <span class="tooltip" role="tooltip" id="tooltip-02" data-i18n="projects.unavailable">Unavailable</span>
                     <div class="project-art mystery-art" aria-hidden="true">
                         <div class="mystery-shapes">
                             <span></span><span></span><span></span><span></span>
@@ -380,7 +361,9 @@
                     </div>
                 </article>
 
-                <article class="project-card is-secret">
+                <!-- Not available yet: can't be clicked, can get focus so keyboard users see the tooltip -->
+                <article class="project-card is-secret" tabindex="0" aria-disabled="true" aria-describedby="tooltip-03">
+                    <span class="tooltip" role="tooltip" id="tooltip-03" data-i18n="projects.unavailable">Unavailable</span>
                     <div class="project-art mystery-art mystery-art-alt" aria-hidden="true">
                         <div class="mystery-shapes">
                             <span></span><span></span><span></span><span></span>
@@ -402,7 +385,7 @@
             </div>
         </section>
 
-        <section id="contact" class="contact" aria-labelledby="contact-title">
+        <section id="contact" class="contact reveal" aria-labelledby="contact-title">
             <div class="section-head">
                 <p class="eyebrow" data-i18n="contact.eyebrow">Get in touch</p>
                 <h2 id="contact-title" data-i18n="contact.title">Let's build what's next</h2>
@@ -483,7 +466,7 @@
 
     </main>
 
-    <!-- Shared footer: its content is written once, in Js/main.js -->
+    <!-- Shared footer: its content is written once, in js/main.js -->
     <footer class="site-footer"></footer>
 
 </body>

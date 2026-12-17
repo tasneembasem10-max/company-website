@@ -1,22 +1,29 @@
 // ========== Home page only ==========
 // Shared code (theme, language, navigation bar) lives in main.js
 
-// ========== Our Vision: play the animation once, when the section comes into view ==========
-const visionSection = document.querySelector('.vision');
+// ========== Scroll animations: each section animates in once, the first time it appears ==========
+// Every section with class="reveal" gets "is-visible" when it scrolls into view.
+// CSS plays the animation; unobserve() makes sure it only happens once.
+const revealSections = document.querySelectorAll('.reveal');
 
 if ('IntersectionObserver' in window) {
-    const visionObserver = new IntersectionObserver((entries, observer) => {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
                 observer.unobserve(entry.target); // once is enough
             }
         });
-    }, { threshold: 0.2 });
+    }, {
+        threshold: 0.2,
+        // Start a little after the section enters, so the movement happens where you can see it
+        rootMargin: '0px 0px -15% 0px'
+    });
 
-    visionObserver.observe(visionSection);
+    revealSections.forEach((section) => revealObserver.observe(section));
 } else {
-    visionSection.classList.add('is-visible');
+    // Very old browsers: just show everything
+    revealSections.forEach((section) => section.classList.add('is-visible'));
 }
 
 
@@ -77,4 +84,31 @@ copyButton.addEventListener('click', async () => {
     } catch {
         showCopyResult('contact.copyFail');
     }
+});
+
+
+// ========== Projects 2 & 3: "Unavailable" tooltip ==========
+// Hover and keyboard focus are handled by CSS. Phones have no hover,
+// so a tap shows the tooltip for 2 seconds. Esc hides it (it must be easy to dismiss).
+document.querySelectorAll('.project-card.is-secret').forEach((card) => {
+    let hideTimer;
+
+    card.addEventListener('click', () => {
+        card.classList.remove('tooltip-dismissed');
+        card.classList.add('show-tooltip');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => card.classList.remove('show-tooltip'), 2000);
+    });
+
+    card.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            card.classList.remove('show-tooltip');
+            card.classList.add('tooltip-dismissed');
+        }
+    });
+
+    // Leaving the card resets everything for next time
+    const reset = () => card.classList.remove('show-tooltip', 'tooltip-dismissed');
+    card.addEventListener('blur', reset);
+    card.addEventListener('mouseleave', reset);
 });

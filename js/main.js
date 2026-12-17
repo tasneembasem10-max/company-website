@@ -109,9 +109,11 @@ const translations = {
         'projects.live': 'Live',
         'projects.soon': 'Coming soon',
         'projects.classified': 'Classified',
+        'projects.unavailable': 'Unavailable',
         'projects.store.title': 'Solvanta Store',
         'projects.store.text': 'A complete online store built on a real product API, with instant search, smart filters and a smooth cart.',
         'projects.store.link': 'Visit the store',
+        'projects.store.preview': 'Preview of the Solvanta Store',
         'projects.secret.text': 'The details are still a secret.',
         'projects.secret2.title': 'Project Nº 02',
         'projects.secret2.hint': 'A hint: it fits in your pocket.',
@@ -192,9 +194,11 @@ const translations = {
         'projects.live': 'متاح الآن',
         'projects.soon': 'قريباً',
         'projects.classified': 'سرّي',
+        'projects.unavailable': 'غير متاح',
         'projects.store.title': 'متجر Solvanta',
         'projects.store.text': 'متجر إلكتروني متكامل مبني على واجهة منتجات حقيقية، مع بحث فوري وفلاتر ذكية وسلة سلسة.',
         'projects.store.link': 'زُر المتجر',
+        'projects.store.preview': 'معاينة لمتجر Solvanta',
         'projects.secret.text': 'التفاصيل ما زالت سرّاً.',
         'projects.secret2.title': 'المشروع Nº 02',
         'projects.secret2.hint': 'تلميح: يتّسع في جيبك.',
@@ -260,6 +264,14 @@ function applyLanguage(lang) {
         const key = element.dataset.i18nLabel;
         if (text[key]) {
             element.setAttribute('aria-label', text[key]);
+        }
+    });
+
+    // 3a. alt (text that describes an image)
+    document.querySelectorAll('[data-i18n-alt]').forEach((element) => {
+        const key = element.dataset.i18nAlt;
+        if (text[key]) {
+            element.alt = text[key];
         }
     });
 
