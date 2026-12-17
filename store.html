@@ -81,11 +81,41 @@
         <p class="results-count" id="results-count" role="status"></p>
 
         <!-- Products: store.js fills this list -->
-        <ul class="products is-grid" id="products" aria-label="Products" data-i18n-label="store.products.label"></ul>
+        <ul class="products" id="products" aria-label="Products" data-i18n-label="store.products.label"></ul>
 
         <!-- Pages: store.js adds Previous, 1 2 3, Next -->
         <nav class="pagination" id="pagination" aria-label="Pagination" data-i18n-label="store.pagination.label" hidden></nav>
     </main>
+
+    <!-- Product details: store.js fills it each time a product is opened -->
+    <dialog class="modal" id="product-dialog" data-name="product" aria-labelledby="detail-title">
+        <div class="modal-inner">
+            <button type="button" class="modal-close" aria-label="Close" data-i18n-label="store.close">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+
+            <div class="product-detail">
+                <div class="detail-media">
+                    <img id="detail-image" src="data:," alt="">
+                </div>
+
+                <div class="detail-body">
+                    <p class="product-category" id="detail-category"></p>
+                    <h2 class="detail-title" id="detail-title" lang="en" dir="auto"></h2>
+                    <p class="product-rating" id="detail-rating"></p>
+                    <p class="detail-price" id="detail-price"></p>
+
+                    <h3 class="detail-label" data-i18n="store.description">Description</h3>
+                    <p class="detail-description" id="detail-description" lang="en" dir="auto"></p>
+
+                    <button type="button" class="add-to-cart" id="detail-add">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+                        <span data-i18n="store.addToCart">Add to cart</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </dialog>
 
     <!-- Shared footer: its content is written once, in Js/main.js -->
     <footer class="site-footer"></footer>

@@ -34,6 +34,9 @@ const storeTranslations = {
         'store.prev': 'Previous',
         'store.next': 'Next',
         'store.page': 'Page {page}',
+        'store.close': 'Close',
+        'store.description': 'Description',
+        'store.addToCart': 'Add to cart',
         'category.electronics': 'Electronics',
         'category.jewelery': 'Jewelry',
         "category.men's clothing": "Men's clothing",
@@ -69,6 +72,9 @@ const storeTranslations = {
         'store.prev': 'السابق',
         'store.next': 'التالي',
         'store.page': 'الصفحة {page}',
+        'store.close': 'إغلاق',
+        'store.description': 'الوصف',
+        'store.addToCart': 'أضف إلى السلة',
         'category.electronics': 'إلكترونيات',
         'category.jewelery': 'مجوهرات',
         "category.men's clothing": 'ملابس رجالية',
@@ -223,6 +229,18 @@ function fillCategories(categories) {
 }
 
 
+// ========== Rating: "★ 3.9 (120)" on screen, a full sentence for screen readers ==========
+function createRating(product) {
+    const stars = createElement('span', 'rating-visible', `★ ${product.rating.rate}`);
+    stars.setAttribute('aria-hidden', 'true');
+    const count = createElement('span', 'rating-count', `(${product.rating.count})`);
+    count.setAttribute('aria-hidden', 'true');
+    const ratingText = createElement('span', 'visually-hidden',
+        t('store.rating', { rate: product.rating.rate, count: product.rating.count }));
+    return [stars, ' ', count, ratingText];
+}
+
+
 // ========== Product card ==========
 function createProductCard(product) {
     const item = createElement('li', 'product');
@@ -255,17 +273,16 @@ function createProductCard(product) {
     title.append(openButton);
 
     const rating = createElement('p', 'product-rating');
-    const stars = createElement('span', 'rating-visible', `★ ${product.rating.rate}`);
-    stars.setAttribute('aria-hidden', 'true');
-    const count = createElement('span', 'rating-count', `(${product.rating.count})`);
-    count.setAttribute('aria-hidden', 'true');
-    const ratingText = createElement('span', 'visually-hidden',
-        t('store.rating', { rate: product.rating.rate, count: product.rating.count }));
-    rating.append(stars, ' ', count, ratingText);
+    rating.append(...createRating(product));
+
+    // Description: hidden in grid view, two lines in list view (CSS decides)
+    const description = createElement('p', 'product-desc', product.description);
+    description.lang = 'en';
+    description.dir = 'auto';
 
     const price = createElement('p', 'product-price', priceFormat.format(product.price));
 
-    body.append(category, title, rating, price);
+    body.append(category, title, rating, description, price);
     card.append(media, body);
     item.append(card);
     return item;
@@ -532,6 +549,107 @@ async function loadStore(retryButton) {
 }
 
 loadStore();
+
+
+// ========== Grid / list view ==========
+// The whole switch is ONE class on the list: no "is-list" = grid, "is-list" = list.
+// The cards are not rebuilt; the CSS rules for .products.is-list do the rest.
+const VIEW_KEY = 'store-view';
+const gridButton = document.getElementById('view-grid');
+const listButton = document.getElementById('view-list');
+
+function applyView(mode) {
+    productsList.classList.toggle('is-list', mode === 'list');
+    gridButton.setAttribute('aria-pressed', mode === 'grid');
+    listButton.setAttribute('aria-pressed', mode === 'list');
+}
+
+gridButton.addEventListener('click', () => {
+    applyView('grid');
+    localStorage.setItem(VIEW_KEY, 'grid');
+    console.log('[view] grid');
+});
+
+listButton.addEventListener('click', () => {
+    applyView('list');
+    localStorage.setItem(VIEW_KEY, 'list');
+    console.log('[view] list');
+});
+
+applyView(localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid');
+
+
+// ========== Modals: the same rules for product details (and, later, the cart) ==========
+// showModal() already gives: dark background, Esc to close, focus kept inside.
+// We add: close button, click on the background, and focus back to the opener.
+const modalOpeners = new Map(); // which button opened which dialog
+
+function openModal(dialog, opener) {
+    modalOpeners.set(dialog, opener);
+    dialog.showModal();
+}
+
+document.querySelectorAll('dialog.modal').forEach((dialog) => {
+    // The close button
+    dialog.querySelector('.modal-close').addEventListener('click', () => dialog.close());
+
+    // A click on the dark background: the click lands on the <dialog> itself,
+    // not on the content inside it (.modal-inner covers all of the box).
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+
+    // However it was closed (Esc, button or background): focus goes back to the opener
+    dialog.addEventListener('close', () => {
+        let opener = modalOpeners.get(dialog);
+        // If the cards were rebuilt meanwhile, find the same product's button again
+        if (opener && !opener.isConnected && opener.dataset.id) {
+            opener = productsList.querySelector(`.product-open[data-id="${opener.dataset.id}"]`);
+        }
+        opener?.focus();
+        console.log(`[${dialog.dataset.name}] closed`);
+    });
+});
+
+
+// ========== Product details ==========
+const productDialog = document.getElementById('product-dialog');
+
+function openProduct(id, opener) {
+    // No new request: the product is already in the array we fetched
+    const product = allProducts.find((item) => item.id === id);
+    if (!product) return;
+
+    const image = document.getElementById('detail-image');
+    image.src = product.image;
+    image.alt = product.title;
+
+    const category = document.getElementById('detail-category');
+    category.textContent = t('category.' + product.category);
+    category.dataset.i18n = 'category.' + product.category;
+
+    document.getElementById('detail-title').textContent = product.title;
+    document.getElementById('detail-rating').replaceChildren(...createRating(product));
+    document.getElementById('detail-price').textContent = priceFormat.format(product.price);
+    document.getElementById('detail-description').textContent = product.description;
+    document.getElementById('detail-add').dataset.id = product.id; // for the cart (stage 4)
+
+    // Start at the top, even if the last product was scrolled down
+    productDialog.querySelector('.modal-inner').scrollTop = 0;
+
+    openModal(productDialog, opener);
+    console.log(`[product] opened ${product.id}`);
+}
+
+// One listener for all the cards (they are rebuilt often)
+productsList.addEventListener('click', (event) => {
+    const button = event.target.closest('.product-open');
+    if (button) {
+        openProduct(Number(button.dataset.id), button);
+    }
+});
 
 
 // ========== Language change: rebuild cards, messages and pages (their texts have values in them) ==========
