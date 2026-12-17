@@ -2166,6 +2166,11 @@ header button:hover {
     cursor: pointer;
 }
 
+/* Arabic page: English titles keep their direction but sit on the right like everything else */
+[dir="rtl"] .product-open {
+    text-align: right;
+}
+
 /* An invisible layer over the whole card, so a click anywhere opens the product */
 .product-open::after {
     content: "";
@@ -2302,6 +2307,106 @@ header button:hover {
     cursor: progress;
     opacity: 0.75;
     transform: none;
+}
+
+/* ---------- "Showing 9–16 of 20" ---------- */
+.results-count {
+    margin: 0 0 var(--space);
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    scroll-margin-top: 100px; /* room for the sticky header when we scroll up to it */
+}
+
+.results-count:empty {
+    display: none;
+}
+
+/* ---------- Pagination ---------- */
+.pagination {
+    margin-top: calc(var(--space) * 2.5);
+}
+
+.pagination-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(var(--space) / 2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.page-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.9em;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        color 200ms ease,
+        background-color 200ms ease,
+        border-color 200ms ease,
+        transform 200ms ease;
+}
+
+.page-button:hover:not(:disabled):not([aria-current]) {
+    color: var(--color-primary);
+    border-color: var(--logo-gold);
+    transform: translateY(-2px);
+}
+
+.page-button[aria-current="page"] {
+    color: var(--color-bg);
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    cursor: default;
+}
+
+.page-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+[dir="rtl"] .page-arrow {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+/* Phones: Previous / Next show only their arrow (the word stays for screen readers) */
+@media (max-width: 599px) {
+    .page-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
+/* Empty state: magnifier icon */
+.state-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-button:hover:not(:disabled):not([aria-current]) {
+        transform: none;
+    }
 }
 
 @media (min-width: 600px) {

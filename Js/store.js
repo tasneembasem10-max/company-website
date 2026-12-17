@@ -25,6 +25,15 @@ const storeTranslations = {
         'store.error.hint': 'Please check your internet connection and try again.',
         'store.retry': 'Try again',
         'store.rating': 'Rated {rate} out of 5, from {count} reviews',
+        'store.showing': 'Showing {from}–{to} of {total}',
+        'store.empty.search': 'No products match "{query}"',
+        'store.empty.filters': 'No products match your filters',
+        'store.empty.hint': 'Try another word, or clear the filters to see everything.',
+        'store.clear': 'Clear filters',
+        'store.pagination.label': 'Pagination',
+        'store.prev': 'Previous',
+        'store.next': 'Next',
+        'store.page': 'Page {page}',
         'category.electronics': 'Electronics',
         'category.jewelery': 'Jewelry',
         "category.men's clothing": "Men's clothing",
@@ -51,6 +60,15 @@ const storeTranslations = {
         'store.error.hint': 'تأكّد من اتصالك بالإنترنت وحاول مرة أخرى.',
         'store.retry': 'حاول مرة أخرى',
         'store.rating': 'التقييم {rate} من 5، من {count} مراجعة',
+        'store.showing': 'عرض {from}–{to} من {total}',
+        'store.empty.search': 'لا توجد منتجات تطابق «{query}»',
+        'store.empty.filters': 'لا توجد منتجات تطابق اختياراتك',
+        'store.empty.hint': 'جرّب كلمة أخرى، أو امسح الفلاتر لرؤية كل المنتجات.',
+        'store.clear': 'مسح الفلاتر',
+        'store.pagination.label': 'التنقّل بين الصفحات',
+        'store.prev': 'السابق',
+        'store.next': 'التالي',
+        'store.page': 'الصفحة {page}',
         'category.electronics': 'إلكترونيات',
         'category.jewelery': 'مجوهرات',
         "category.men's clothing": 'ملابس رجالية',
@@ -72,14 +90,27 @@ function t(key, values = {}) {
 // ========== Settings and page elements ==========
 const API_URL = 'https://fakestoreapi.com';
 const PAGE_SIZE = 8;
+const SEARCH_DELAY = 300; // ms to wait after the last key before searching
 
 const productsList = document.getElementById('products');
 const storeState = document.getElementById('store-state');
+const resultsCount = document.getElementById('results-count');
+const pagination = document.getElementById('pagination');
+const searchInput = document.getElementById('search');
 const categoryField = document.getElementById('category-field');
 const categorySelect = document.getElementById('category');
+const sortSelect = document.getElementById('sort');
 
-// All products, fetched once. Search, filters, sort and pages will work on this array.
+// All products, fetched once. Search, filters, sort and pages all work on this array.
 let allProducts = [];
+
+// What the user has chosen so far
+const view = {
+    search: '',
+    category: 'all',
+    sort: 'none',
+    page: 1
+};
 
 const priceFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
@@ -97,6 +128,8 @@ function createElement(tag, className, text) {
 // ========== Loading: skeleton cards with the same shape as real cards ==========
 function showSkeletons() {
     productsList.setAttribute('aria-busy', 'true');
+    resultsCount.textContent = '';
+    pagination.hidden = true;
     categoryField.classList.add('is-loading');
 
     const skeletons = [];
@@ -146,6 +179,8 @@ function showLoadingMessage(retryButton) {
 
 function showError() {
     productsList.replaceChildren();
+    resultsCount.textContent = '';
+    pagination.hidden = true;
 
     const box = createElement('div', 'state-box state-error');
     const icon = createElement('span', 'state-icon', '!');
@@ -215,6 +250,8 @@ function createProductCard(product) {
     const openButton = createElement('button', 'product-open', product.title);
     openButton.type = 'button';
     openButton.dataset.id = product.id;
+    openButton.lang = 'en'; // API text is English: right pronunciation for screen readers
+    openButton.dir = 'auto'; // keep English left-to-right, even on the Arabic page
     title.append(openButton);
 
     const rating = createElement('p', 'product-rating');
@@ -234,11 +271,220 @@ function createProductCard(product) {
     return item;
 }
 
-function renderProducts() {
-    // Stage 1: the first page only. Search, filter, sort and pages come in stage 2.
-    const pageProducts = allProducts.slice(0, PAGE_SIZE);
-    productsList.replaceChildren(...pageProducts.map(createProductCard));
+// ========== The heart of the page: which products to show ==========
+// Always in this order: filter, then search, then sort (then render() cuts one page).
+function getVisibleProducts() {
+    let products = allProducts;
+
+    // 1. Filter by category
+    if (view.category !== 'all') {
+        products = products.filter((product) => product.category === view.category);
+    }
+
+    // 2. Search the titles (capital or small letters don't matter)
+    if (view.search) {
+        const query = view.search.toLowerCase();
+        products = products.filter((product) => product.title.toLowerCase().includes(query));
+    }
+
+    // 3. Sort by price. sort() changes the array it is given, so sort a copy:
+    //    allProducts must keep its original order for "Featured".
+    if (view.sort === 'asc') {
+        products = [...products].sort((a, b) => a.price - b.price);
+    } else if (view.sort === 'desc') {
+        products = [...products].sort((a, b) => b.price - a.price);
+    }
+
+    return products;
 }
+
+function renderProducts() {
+    const products = getVisibleProducts();
+    const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+    view.page = Math.min(view.page, totalPages);
+
+    // 4. Paginate: cut out the 8 products of the current page
+    const start = (view.page - 1) * PAGE_SIZE;
+    const pageProducts = products.slice(start, start + PAGE_SIZE);
+    productsList.replaceChildren(...pageProducts.map(createProductCard));
+
+    if (products.length === 0) {
+        resultsCount.textContent = '';
+        showEmpty();
+    } else {
+        clearMessage();
+        resultsCount.textContent = t('store.showing', {
+            from: start + 1,
+            to: start + pageProducts.length,
+            total: products.length
+        });
+    }
+
+    renderPagination(totalPages);
+}
+
+// Run again after any change, but only once the products have arrived
+function update() {
+    if (allProducts.length) {
+        renderProducts();
+    }
+}
+
+
+// ========== Empty state: nothing matches ==========
+function createSearchIcon() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    const circle = document.createElementNS(svgNS, 'circle');
+    circle.setAttribute('cx', '11');
+    circle.setAttribute('cy', '11');
+    circle.setAttribute('r', '6.5');
+    const handle = document.createElementNS(svgNS, 'path');
+    handle.setAttribute('d', 'M16 16l4.5 4.5');
+    svg.append(circle, handle);
+    return svg;
+}
+
+function showEmpty() {
+    const box = createElement('div', 'state-box state-empty');
+    const icon = createElement('span', 'state-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.append(createSearchIcon());
+
+    // The search word is put in with textContent too, so it can never run as code
+    const title = createElement('p', 'state-title', view.search
+        ? t('store.empty.search', { query: view.search })
+        : t('store.empty.filters'));
+
+    const hint = createElement('p', 'state-hint', t('store.empty.hint'));
+
+    const clearButton = createElement('button', 'state-button', t('store.clear'));
+    clearButton.type = 'button';
+    clearButton.addEventListener('click', clearFilters);
+
+    box.append(icon, title, hint, clearButton);
+    storeState.replaceChildren(box);
+}
+
+function clearFilters() {
+    clearTimeout(searchTimer); // cancel a search that is still waiting
+    searchInput.value = '';
+    categorySelect.value = 'all';
+    sortSelect.value = 'none';
+    view.search = '';
+    view.category = 'all';
+    view.sort = 'none';
+    view.page = 1;
+    console.log('[filter] cleared all filters');
+    renderProducts();
+    searchInput.focus(); // the button is gone, so send focus somewhere useful
+}
+
+
+// ========== Pagination: Previous, 1 2 3, Next ==========
+function createPageButton(text, page, className) {
+    const button = createElement('button', 'page-button ' + (className || ''));
+    button.type = 'button';
+    button.dataset.page = page;
+
+    if (className === 'page-prev' || className === 'page-next') {
+        const arrow = createElement('span', 'page-arrow', className === 'page-prev' ? '←' : '→');
+        arrow.setAttribute('aria-hidden', 'true');
+        const label = createElement('span', 'page-text', text);
+        if (className === 'page-prev') button.append(arrow, label);
+        else button.append(label, arrow);
+    } else {
+        button.textContent = text;
+    }
+    return button;
+}
+
+function renderPagination(totalPages) {
+    // One page only? No buttons needed.
+    if (totalPages <= 1) {
+        pagination.hidden = true;
+        pagination.replaceChildren();
+        return;
+    }
+
+    const list = createElement('ul', 'pagination-list');
+
+    const previous = createPageButton(t('store.prev'), view.page - 1, 'page-prev');
+    previous.disabled = view.page === 1; // nothing before the first page
+
+    const next = createPageButton(t('store.next'), view.page + 1, 'page-next');
+    next.disabled = view.page === totalPages; // nothing after the last page
+
+    const numbers = [];
+    for (let page = 1; page <= totalPages; page++) {
+        const button = createPageButton(String(page), page, 'page-number');
+        button.setAttribute('aria-label', t('store.page', { page }));
+        if (page === view.page) {
+            button.setAttribute('aria-current', 'page'); // "you are here"
+        }
+        numbers.push(button);
+    }
+
+    [previous, ...numbers, next].forEach((button) => {
+        const item = createElement('li');
+        item.append(button);
+        list.append(item);
+    });
+
+    pagination.replaceChildren(list);
+    pagination.hidden = false;
+}
+
+// One listener for all the page buttons (they are rebuilt on every change)
+pagination.addEventListener('click', (event) => {
+    const button = event.target.closest('.page-button');
+    if (!button || button.disabled || button.getAttribute('aria-current')) return;
+
+    view.page = Number(button.dataset.page);
+    console.log(`[page] ${view.page}`);
+    renderProducts();
+
+    // Go back up to the first product of the new page, and put the keyboard focus there
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resultsCount.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    productsList.querySelector('.product-open')?.focus({ preventScroll: true });
+});
+
+
+// ========== Search (debounced) ==========
+// Every key restarts a 300 ms timer. The search only runs when the timer
+// finishes, which means the user has stopped typing.
+let searchTimer;
+
+searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        const query = searchInput.value.trim();
+        if (query === view.search) return; // nothing really changed (e.g. a space)
+
+        console.log(`[search] running for "${query}"`);
+        view.search = query;
+        view.page = 1; // new results start on page 1
+        update();
+    }, SEARCH_DELAY);
+});
+
+
+// ========== Category filter and sort ==========
+categorySelect.addEventListener('change', () => {
+    view.category = categorySelect.value;
+    view.page = 1;
+    console.log(`[filter] category = ${view.category}`);
+    update();
+});
+
+sortSelect.addEventListener('change', () => {
+    view.sort = sortSelect.value;
+    view.page = 1;
+    console.log(`[sort] price = ${view.sort}`);
+    update();
+});
 
 
 // ========== Fetch the data (once) ==========
@@ -288,7 +534,7 @@ async function loadStore(retryButton) {
 loadStore();
 
 
-// ========== Language change: rebuild the cards (their screen-reader text has values in it) ==========
+// ========== Language change: rebuild cards, messages and pages (their texts have values in them) ==========
 langToggle.addEventListener('click', () => {
     if (allProducts.length) {
         renderProducts();

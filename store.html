@@ -77,8 +77,14 @@
         <!-- Messages: loading, error (and later: no results) -->
         <div class="store-state" id="store-state" role="status"></div>
 
+        <!-- "Showing 9–16 of 20" -->
+        <p class="results-count" id="results-count" role="status"></p>
+
         <!-- Products: store.js fills this list -->
         <ul class="products is-grid" id="products" aria-label="Products" data-i18n-label="store.products.label"></ul>
+
+        <!-- Pages: store.js adds Previous, 1 2 3, Next -->
+        <nav class="pagination" id="pagination" aria-label="Pagination" data-i18n-label="store.pagination.label" hidden></nav>
     </main>
 
     <!-- Shared footer: its content is written once, in Js/main.js -->
