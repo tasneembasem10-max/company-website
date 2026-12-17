@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title.store">Store</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="Js/main.js" defer></script>
+    <script src="Js/store.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">Solvanta</a>
+
+        <nav aria-label="Main navigation" data-i18n-label="nav.label">
+            <ul>
+                <li><a href="index.html#hero" data-i18n="nav.home">Home</a></li>
+                <li><a href="index.html#services" data-i18n="nav.services">Services</a></li>
+                <li><a href="index.html#projects" data-i18n="nav.projects">Projects</a></li>
+                <li><a href="index.html#contact" data-i18n="nav.contact">Contact</a></li>
+                <li><a href="store.html" aria-current="page" data-i18n="nav.store">Store</a></li>
+            </ul>
+        </nav>
+
+        <button type="button" id="cart-button">
+            <span data-i18n="cart">Cart</span> <span id="cart-count">0</span>
+        </button>
+        <button type="button" id="theme-toggle" aria-label="Toggle dark mode" data-i18n-label="theme.label">🌙</button>
+        <button type="button" id="lang-toggle" lang="ar" aria-label="التبديل إلى العربية">العربية</button>
+    </header>
+
+    <!-- Shared footer: its content is written once, in Js/main.js -->
+    <footer class="site-footer"></footer>
+
+</body>
+</html>
