@@ -1,5 +1,7 @@
 # Solvanta: Company Website
 
+**Live demo: [tasneembasem10-max.github.io/company-website](https://tasneembasem10-max.github.io/company-website/)**
+
 A three-page website for **Solvanta**, a fictional software company. It has a home page, an online store built on a real product API, and a legal page with the Privacy Policy and the Terms and Conditions.
 
 Built with **plain HTML, CSS and JavaScript**, with no frameworks, libraries or build tools. The whole site works in **English and Arabic** (right to left), in **light and dark** themes, and on phones, tablets and desktops.
@@ -9,6 +11,8 @@ Built with **plain HTML, CSS and JavaScript**, with no frameworks, libraries or 
 ---
 
 ## How to run it
+
+The easiest way is the [live demo](https://tasneembasem10-max.github.io/company-website/). To run it on your own computer:
 
 1. Download the project (green **Code** button → **Download ZIP**) and unzip it, or clone it:
    ```bash
