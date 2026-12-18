@@ -50,6 +50,10 @@ const storeTranslations = {
         'store.cart.remove': 'Remove {title}',
         'store.cart.quantityNow': '{title}: quantity {quantity}',
         'store.cart.removed': '{title} was removed from your cart',
+        'store.cart.confirm': 'Remove this item?',
+        'store.cart.keep': 'No, keep it',
+        'store.cart.confirmRemove': 'Yes, remove',
+        'store.cart.kept': '{title} is still in your cart',
         'store.cart.total': 'Total',
         'store.cart.button': 'Cart, {count} items',
         'store.cart.buttonOne': 'Cart, 1 item',
@@ -104,6 +108,10 @@ const storeTranslations = {
         'store.cart.remove': 'إزالة {title}',
         'store.cart.quantityNow': '{title}: الكمية {quantity}',
         'store.cart.removed': 'أُزيل {title} من سلتك',
+        'store.cart.confirm': 'إزالة هذا المنتج؟',
+        'store.cart.keep': 'لا، أبقِه',
+        'store.cart.confirmRemove': 'نعم، أزِله',
+        'store.cart.kept': 'ما زال {title} في سلتك',
         'store.cart.total': 'المجموع',
         'store.cart.button': 'السلة، عدد المنتجات: {count}',
         'store.cart.buttonOne': 'السلة، منتج واحد',
@@ -876,6 +884,35 @@ function createCartButton(action, label, content) {
     return button;
 }
 
+// The product that is waiting for "Yes / No" before it is removed (only one at a time)
+let confirmingId = null;
+
+// "Remove this item?  [No, keep it] [Yes, remove]" shown inside the product's row
+function createRemoveConfirm(item) {
+    const box = createElement('div', 'cart-confirm');
+    box.setAttribute('role', 'group');
+    const questionId = `confirm-${item.id}`;
+    box.setAttribute('aria-labelledby', questionId);
+
+    const question = createElement('p', 'cart-confirm-question', t('store.cart.confirm'));
+    question.id = questionId;
+    const title = createElement('p', 'cart-item-title', item.title);
+    title.lang = 'en';
+    title.dir = 'auto';
+
+    const actions = createElement('div', 'cart-confirm-actions');
+    const keep = createElement('button', 'confirm-button confirm-keep', t('store.cart.keep'));
+    keep.type = 'button';
+    keep.dataset.action = 'keep';
+    const yes = createElement('button', 'confirm-button confirm-remove', t('store.cart.confirmRemove'));
+    yes.type = 'button';
+    yes.dataset.action = 'confirm-remove';
+    actions.append(keep, yes);
+
+    box.append(question, title, actions);
+    return box;
+}
+
 function createCartItem(item) {
     const row = createElement('li', 'cart-item');
     row.dataset.id = item.id;
@@ -885,6 +922,13 @@ function createCartItem(item) {
     image.alt = '';
     image.width = 64;
     image.height = 64;
+
+    // Waiting for "Yes / No": show the question instead of the usual controls
+    if (item.id === confirmingId) {
+        row.classList.add('is-confirming');
+        row.append(image, createRemoveConfirm(item));
+        return row;
+    }
 
     const info = createElement('div', 'cart-info');
     const title = createElement('p', 'cart-item-title', item.title);
@@ -943,6 +987,7 @@ function renderCart() {
 
 cartButton.setAttribute('aria-haspopup', 'dialog');
 cartButton.addEventListener('click', () => {
+    confirmingId = null;
     renderCart();
     cartStatus.textContent = '';
     openModal(cartDialog, cartButton);
@@ -959,11 +1004,25 @@ cartContent.addEventListener('click', (event) => {
     const item = cart[index];
     const action = button.dataset.action;
 
+    // Trash button: don't remove yet, ask first
+    if (action === 'remove') {
+        askToRemove(id);
+        return;
+    }
+
+    // "No, keep it"
+    if (action === 'keep') {
+        cancelRemove();
+        return;
+    }
+
+    confirmingId = null; // any other button closes an open question
+
     if (action === 'increase' || action === 'decrease') {
         item.quantity += action === 'increase' ? 1 : -1;
         console.log(`[cart] product ${id} quantity = ${item.quantity}`);
         cartStatus.textContent = t('store.cart.quantityNow', { title: item.title, quantity: item.quantity });
-    } else if (action === 'remove') {
+    } else if (action === 'confirm-remove') {
         cart.splice(index, 1);
         console.log(`[cart] removed product ${id}`);
         cartStatus.textContent = t('store.cart.removed', { title: item.title });
@@ -974,7 +1033,7 @@ cartContent.addEventListener('click', (event) => {
     renderCart();
 
     // Keep the keyboard focus in a sensible place after the list was rebuilt
-    if (action === 'remove') {
+    if (action === 'confirm-remove') {
         const rows = cartContent.querySelectorAll('.cart-item');
         const nextRow = rows[index] || rows[index - 1]; // the next item, or the one before
         (nextRow ? nextRow.querySelector('.remove-button') : cartContent.querySelector('.state-button'))?.focus();
@@ -984,6 +1043,37 @@ cartContent.addEventListener('click', (event) => {
         // "−" turns off at 1, so then go to "+" instead
         (sameButton.disabled ? row.querySelector('[data-action="increase"]') : sameButton).focus();
     }
+});
+
+function askToRemove(id) {
+    confirmingId = id;
+    console.log(`[cart] asking before removing product ${id}`);
+    renderCart();
+    // Start on "No": the safe choice
+    cartContent.querySelector('.confirm-keep').focus();
+}
+
+function cancelRemove() {
+    const id = confirmingId;
+    const item = cart.find((product) => product.id === id);
+    confirmingId = null;
+    renderCart();
+    console.log(`[cart] remove cancelled for product ${id}`);
+    if (item) cartStatus.textContent = t('store.cart.kept', { title: item.title });
+    // Back to the trash button that was pressed
+    cartContent.querySelector(`.cart-item[data-id="${id}"] .remove-button`)?.focus();
+}
+
+// Esc while the question is open = "No" (the cart stays open)
+cartDialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && confirmingId !== null) {
+        event.preventDefault();
+        cancelRemove();
+    }
+});
+
+cartDialog.addEventListener('close', () => {
+    confirmingId = null;
 });
 
 // The cart changed in another tab: follow it

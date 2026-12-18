@@ -2935,6 +2935,75 @@ body:has(.cart-fab) .site-footer {
     text-align: end;
 }
 
+/* "Remove this item?" inside the row, in place of the usual controls */
+.cart-item.is-confirming {
+    padding-inline: calc(var(--space) * 0.75);
+    background-color: color-mix(in srgb, #c0392b 7%, transparent);
+    border-radius: var(--radius);
+}
+
+.cart-confirm {
+    grid-column: 2 / -1;
+    grid-row: 1 / -1;
+    min-width: 0;
+}
+
+.cart-confirm-question {
+    margin: 0 0 0.2em;
+    font-weight: 700;
+}
+
+.cart-confirm .cart-item-title {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--color-muted);
+}
+
+.cart-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+}
+
+.confirm-button {
+    min-height: 40px;
+    padding: 0.45em 1.1em;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
+}
+
+.confirm-keep {
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+}
+
+.confirm-keep:hover {
+    border-color: var(--color-primary);
+}
+
+.confirm-remove {
+    color: #ffffff;
+    background-color: #b3261e;
+    border: 1px solid #b3261e;
+}
+
+.confirm-remove:hover {
+    background-color: #8f1d17;
+}
+
+.confirm-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 .cart-summary {
     display: flex;
     align-items: baseline;
