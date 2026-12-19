@@ -52,11 +52,24 @@ function applyTheme(theme) {
     themeToggle.textContent = isDark ? '☀️' : '🌙';
 }
 
-applyTheme(getInitialTheme());
+// Kept here (not read from the page) because, with the fade, the page changes
+// a moment after the click: a fast second click must still know the new theme.
+let currentTheme = getInitialTheme();
+applyTheme(currentTheme);
 
 themeToggle.addEventListener('click', () => {
-    const newTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(newTheme);
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    currentTheme = newTheme;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // A quick, smooth fade between the two themes (CSS sets its speed).
+    // Old browsers, or people who asked for less motion: switch at once.
+    if (document.startViewTransition && !reduceMotion) {
+        document.startViewTransition(() => applyTheme(newTheme));
+    } else {
+        applyTheme(newTheme);
+    }
+
     localStorage.setItem(THEME_KEY, newTheme);
 });
 
