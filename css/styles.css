@@ -7,6 +7,8 @@
     --color-border: #d6d3e5;  /* thin lines */
     --color-primary: #7d5e2e; /* champagne gold (readable on light) */
     --color-danger: #b3261e;  /* delete */
+    /* the arrow of the drop-down lists (same color as --color-muted) */
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5e7a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 
     /* Logo */
     --logo-ribbon-light: #e9eafb;
@@ -56,6 +58,7 @@
     --color-border: #252845;
     --color-primary: #dcb97c;
     --color-danger: #ff8a80;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5a7c6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 
     --logo-ribbon-light: #ffffff;
     --logo-ribbon-mid: #c9cdf3;
@@ -2042,6 +2045,14 @@ header button:hover {
     border-radius: calc(var(--radius) * 3);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
+    /* above the product cards, so an open drop-down list isn't hidden behind them */
+    position: relative;
+    z-index: 5;
+}
+
+/* While a list is open, it goes above the floating cart button too (but stays under the header) */
+.store-toolbar:has(.cselect-button[aria-expanded="true"]) {
+    z-index: 60;
 }
 
 .field label {
@@ -2067,6 +2078,23 @@ header button:hover {
         box-shadow 200ms ease;
 }
 
+/* Our own arrow, so it can have room to breathe
+   (the browser's arrow sits right against the edge and can't be moved) */
+.field select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-inline-end: 2.8em;
+    background-image: var(--select-arrow);
+    background-repeat: no-repeat;
+    background-size: 14px 14px;
+    background-position: right 1.1em center;
+    cursor: pointer;
+}
+
+[dir="rtl"] .field select {
+    background-position: left 1.1em center;
+}
+
 .field input::placeholder {
     color: var(--color-muted);
 }
@@ -2084,6 +2112,114 @@ header button:hover {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--logo-gold) 18%, transparent);
 }
+
+/* ---------- Our own drop-down lists (built by store.js on top of the hidden <select>) ---------- */
+.cselect {
+    position: relative;
+}
+
+/* The closed box: looks exactly like the old field */
+.cselect-button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5em 0.9em;
+    padding-inline-end: 2.8em; /* room for the arrow */
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    background-image: var(--select-arrow);
+    background-repeat: no-repeat;
+    background-size: 14px 14px;
+    background-position: right 1.1em center;
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 1.5);
+    cursor: pointer;
+    user-select: none;
+    transition:
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+[dir="rtl"] .cselect-button {
+    background-position: left 1.1em center;
+}
+
+.cselect-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cselect-button:hover {
+    border-color: var(--logo-ribbon-mid);
+}
+
+.cselect-button[aria-expanded="true"] {
+    border-color: var(--color-primary);
+}
+
+.cselect-button:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--logo-gold) 18%, transparent);
+}
+
+/* The list that opens: in the site's colors, the same in every browser */
+.cselect-list {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 6px);
+    inset-inline: 0;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background-color: var(--color-surface);
+    border: 1px solid color-mix(in srgb, var(--logo-gold) 40%, var(--color-border));
+    border-radius: calc(var(--radius) * 1.5);
+    box-shadow: 0 24px 48px -18px var(--color-shadow);
+    animation: cselect-in 140ms ease-out;
+}
+
+/* No room below: open upwards */
+.cselect.opens-up .cselect-list {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+@keyframes cselect-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.cselect-option {
+    position: relative;
+    padding: 0.6em 0.9em;
+    padding-inline-start: 2.2em; /* room for the ✓ */
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+/* The option under the mouse or the keyboard */
+.cselect-option.is-active {
+    background-color: color-mix(in srgb, var(--logo-gold) 16%, transparent);
+}
+
+/* The chosen option: gold, with a ✓ */
+.cselect-option[aria-selected="true"] {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.cselect-option[aria-selected="true"]::before {
+    content: "✓";
+    position: absolute;
+    inset-inline-start: 0.8em;
+}
+
+.field.is-loading .cselect { display: none; }
 
 /* Category filter: a skeleton until the categories arrive */
 .field .skeleton-select {
@@ -2276,12 +2412,86 @@ header button:hover {
     font-weight: 600;
 }
 
-.product-price {
-    margin: auto 0 0;
+/* Price on one side, "Add" on the other */
+.product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
     padding-top: 0.4em;
+}
+
+.product-price {
+    margin: 0;
     font-size: 1.2rem;
     font-weight: 700;
     color: var(--color-text);
+}
+
+/* "Add" button on the card: above the card's invisible layer, so it adds instead of opening */
+.card-add {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 40px;
+    padding: 0.35em 0.95em;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--logo-gold) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--logo-gold) 55%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
+}
+
+.card-add:hover,
+.card-add.is-added {
+    color: var(--color-bg);
+    background-color: var(--color-primary);
+}
+
+.card-add:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.card-add svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.card-add .spinner {
+    width: 14px;
+    height: 14px;
+}
+
+.card-add .spinner,
+.card-add .icon-check,
+.card-add.is-loading .icon-bag,
+.card-add.is-added .icon-bag {
+    display: none;
+}
+
+.card-add.is-loading .spinner,
+.card-add.is-added .icon-check {
+    display: inline-block;
+}
+
+.card-add.is-loading {
+    cursor: progress;
 }
 
 /* ---------- Skeleton (loading) ---------- */

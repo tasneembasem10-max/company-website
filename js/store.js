@@ -37,6 +37,8 @@ const storeTranslations = {
         'store.close': 'Close',
         'store.description': 'Description',
         'store.addToCart': 'Add to cart',
+        'store.add': 'Add',
+        'store.addOne': 'Add {title} to cart',
         'store.adding': 'Adding…',
         'store.added': 'Added',
         'store.cart.added': '"{title}" was added to your cart',
@@ -95,6 +97,8 @@ const storeTranslations = {
         'store.close': 'إغلاق',
         'store.description': 'الوصف',
         'store.addToCart': 'أضف إلى السلة',
+        'store.add': 'أضِف',
+        'store.addOne': 'أضف {title} إلى السلة',
         'store.adding': 'جارٍ الإضافة…',
         'store.added': 'تمت الإضافة',
         'store.cart.added': 'أُضيف «{title}» إلى سلتك',
@@ -266,6 +270,7 @@ function fillCategories(categories) {
         return option;
     });
     categorySelect.replaceChildren(categorySelect.options[0], ...options); // keep "All" first
+    categoryDropdown.refresh(); // our drop-down shows the new categories too
 }
 
 
@@ -322,7 +327,26 @@ function createProductCard(product) {
 
     const price = createElement('p', 'product-price', priceFormat.format(product.price));
 
-    body.append(category, title, rating, description, price);
+    // "Add" straight from the card, without opening the details.
+    // It sits above the card's invisible layer, so clicking it doesn't open the modal.
+    const addCardButton = createElement('button', 'card-add');
+    addCardButton.type = 'button';
+    addCardButton.dataset.id = product.id;
+    addCardButton.setAttribute('aria-label', t('store.addOne', { title: product.title }));
+    const spinner = createElement('span', 'spinner');
+    spinner.setAttribute('aria-hidden', 'true');
+    const label = createElement('span', 'card-add-label', t('store.add'));
+    addCardButton.append(
+        createIcon('M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0', 'icon-bag'),
+        spinner,
+        createIcon('M5 12.5l4.5 4.5L19 7.5', 'icon-check'),
+        label
+    );
+
+    const footer = createElement('div', 'product-footer');
+    footer.append(price, addCardButton);
+
+    body.append(category, title, rating, description, footer);
     card.append(media, body);
     item.append(card);
     return item;
@@ -429,6 +453,8 @@ function clearFilters() {
     searchInput.value = '';
     categorySelect.value = 'all';
     sortSelect.value = 'none';
+    categoryDropdown.refresh(); // show "All" and "Featured" in our drop-downs too
+    sortDropdown.refresh();
     view.search = '';
     view.category = 'all';
     view.sort = 'none';
@@ -542,6 +568,212 @@ sortSelect.addEventListener('change', () => {
     console.log(`[sort] price = ${view.sort}`);
     update();
 });
+
+
+// ========== Our own drop-down lists (same look in every browser) ==========
+// The browser draws the OPEN list of a <select> itself, differently on every device.
+// So we build our own list on top. The real <select> stays in the page, hidden:
+// it keeps the chosen value and still fires "change", so the code above doesn't change.
+// (Without JavaScript, the normal <select> simply stays visible.)
+function createCustomSelect(select) {
+    const field = select.closest('.field');
+    const label = field.querySelector(`label[for="${select.id}"]`);
+    label.id = `${select.id}-label`;
+
+    // The box you see: shows the chosen option
+    const box = createElement('div', 'cselect');
+    const button = createElement('div', 'cselect-button');
+    button.id = `${select.id}-button`;
+    button.tabIndex = 0;
+    button.setAttribute('role', 'combobox');
+    button.setAttribute('aria-haspopup', 'listbox');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', `${select.id}-listbox`);
+    button.setAttribute('aria-labelledby', label.id);
+    const valueText = createElement('span', 'cselect-value');
+    button.append(valueText);
+
+    // The list that opens
+    const listbox = createElement('ul', 'cselect-list');
+    listbox.id = `${select.id}-listbox`;
+    listbox.setAttribute('role', 'listbox');
+    listbox.setAttribute('aria-labelledby', label.id);
+    listbox.tabIndex = -1;
+    listbox.hidden = true;
+
+    box.append(button, listbox);
+    select.after(box);
+    select.hidden = true; // still there for the code, just not shown
+    label.addEventListener('click', () => button.focus()); // the label points to the hidden <select>
+
+    let activeIndex = 0; // the option the keyboard is on while the list is open
+
+    const optionItems = () => [...listbox.children];
+
+    // Build the options again from the real <select> (new categories, new language…)
+    function refresh() {
+        const items = [...select.options].map((option, index) => {
+            const item = createElement('li', 'cselect-option', option.textContent);
+            item.id = `${select.id}-option-${index}`;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', String(index === select.selectedIndex));
+            item.dataset.index = index;
+            return item;
+        });
+        listbox.replaceChildren(...items);
+        valueText.textContent = select.options[select.selectedIndex]?.textContent ?? '';
+    }
+
+    function setActive(index) {
+        const items = optionItems();
+        activeIndex = Math.max(0, Math.min(index, items.length - 1)); // stay inside the list
+        items.forEach((item, i) => item.classList.toggle('is-active', i === activeIndex));
+        // Screen readers follow the option the keyboard is on
+        button.setAttribute('aria-activedescendant', items[activeIndex].id);
+        items[activeIndex].scrollIntoView({ block: 'nearest' });
+    }
+
+    function open(index = select.selectedIndex) {
+        if (!listbox.hidden) return;
+        listbox.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+
+        // Not enough room below? Open upwards
+        const rect = button.getBoundingClientRect();
+        const roomBelow = window.innerHeight - rect.bottom;
+        box.classList.toggle('opens-up', roomBelow < listbox.offsetHeight + 12 && rect.top > roomBelow);
+
+        setActive(index);
+    }
+
+    function close() {
+        if (listbox.hidden) return;
+        listbox.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        button.removeAttribute('aria-activedescendant');
+    }
+
+    // Choose an option: write it into the real <select>, which tells the rest of the page
+    function choose(index) {
+        close();
+        if (index !== select.selectedIndex) {
+            select.selectedIndex = index;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        refresh();
+    }
+
+    // Typing letters jumps to the option that starts with them (like a normal <select>)
+    let typed = '';
+    let typedTimer;
+    function typeAhead(letter) {
+        clearTimeout(typedTimer);
+        typed += letter.toLowerCase();
+        typedTimer = setTimeout(() => { typed = ''; }, 600);
+
+        const items = optionItems();
+        const start = typed.length === 1 ? activeIndex + 1 : activeIndex; // a new letter moves on
+        for (let i = 0; i < items.length; i++) {
+            const index = (start + i) % items.length;
+            if (items[index].textContent.toLowerCase().startsWith(typed)) {
+                open(index);
+                setActive(index);
+                return;
+            }
+        }
+    }
+
+    // ----- Mouse and touch -----
+    button.addEventListener('click', () => (listbox.hidden ? open() : close()));
+
+    // Keep the focus on the box while clicking an option (otherwise the list closes first)
+    listbox.addEventListener('mousedown', (event) => event.preventDefault());
+
+    listbox.addEventListener('click', (event) => {
+        const item = event.target.closest('.cselect-option');
+        if (item) {
+            choose(Number(item.dataset.index));
+            button.focus();
+        }
+    });
+
+    listbox.addEventListener('mousemove', (event) => {
+        const item = event.target.closest('.cselect-option');
+        if (item && Number(item.dataset.index) !== activeIndex) setActive(Number(item.dataset.index));
+    });
+
+    // Clicking anywhere else closes it; so does the focus leaving it
+    document.addEventListener('pointerdown', (event) => {
+        if (!box.contains(event.target)) close();
+    });
+    button.addEventListener('blur', close);
+
+    // ----- Keyboard -----
+    button.addEventListener('keydown', (event) => {
+        const isOpen = !listbox.hidden;
+        const last = optionItems().length - 1;
+
+        switch (event.key) {
+            case 'ArrowDown':
+                event.preventDefault(); // don't scroll the page
+                if (event.altKey || !isOpen) open();
+                else setActive(activeIndex + 1);
+                break;
+            case 'ArrowUp':
+                event.preventDefault();
+                if (event.altKey && isOpen) choose(activeIndex);
+                else if (!isOpen) open();
+                else setActive(activeIndex - 1);
+                break;
+            case 'Home':
+                event.preventDefault();
+                isOpen ? setActive(0) : open(0);
+                break;
+            case 'End':
+                event.preventDefault();
+                isOpen ? setActive(last) : open(last);
+                break;
+            case 'PageDown':
+                if (isOpen) { event.preventDefault(); setActive(activeIndex + 5); }
+                break;
+            case 'PageUp':
+                if (isOpen) { event.preventDefault(); setActive(activeIndex - 5); }
+                break;
+            case 'Enter':
+            case ' ':
+                event.preventDefault();
+                if (isOpen) choose(activeIndex);
+                else open();
+                break;
+            case 'Escape':
+                if (isOpen) {
+                    event.preventDefault();
+                    close(); // close without changing anything
+                }
+                break;
+            case 'Tab':
+                close(); // move on, keep the old choice
+                break;
+            default:
+                // A single letter or number (not a shortcut like Ctrl+C)
+                if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    typeAhead(event.key);
+                }
+        }
+    });
+
+    refresh();
+    return { refresh, close };
+}
+
+const customSelects = [createCustomSelect(categorySelect), createCustomSelect(sortSelect)];
+const [categoryDropdown, sortDropdown] = customSelects;
+
+// New language: the <option>s were translated by applyLanguage (main.js runs first), so rebuild
+langToggle.addEventListener('click', () => customSelects.forEach((dropdown) => {
+    dropdown.close();
+    dropdown.refresh();
+}));
 
 
 // ========== Fetch the data (once) ==========
@@ -685,6 +917,12 @@ function openProduct(id, opener) {
 
 // One listener for all the cards (they are rebuilt often)
 productsList.addEventListener('click', (event) => {
+    const addCardButton = event.target.closest('.card-add');
+    if (addCardButton) {
+        addFromCard(addCardButton);
+        return;
+    }
+
     const button = event.target.closest('.product-open');
     if (button) {
         openProduct(Number(button.dataset.id), button);
@@ -815,15 +1053,25 @@ addButton.addEventListener('click', () => {
     }, 400);
 });
 
-// A copy of the product picture flies from the modal to the cart button, on a soft curve
+// From the modal: close it, and the picture flies to the cart
 function flyToCart() {
-    const image = document.getElementById('detail-image');
+    // Closed already (e.g. Esc): no flight, just the count
+    if (!productDialog.open) {
+        updateCartCount(true);
+        return;
+    }
+    flyPictureToCart(document.getElementById('detail-image'), () => productDialog.close());
+}
+
+// A copy of a product picture flies to the cart button, on a soft curve.
+// beforeFlight runs once the copy is in place (the modal uses it to close itself).
+function flyPictureToCart(image, beforeFlight = () => {}) {
     const from = image.getBoundingClientRect();
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Closed already (e.g. Esc), or the user prefers less motion: no flight, just the count
-    if (!productDialog.open || reduceMotion || from.width === 0) {
-        productDialog.close();
+    // The user prefers less motion, or the picture can't be seen: no flight, just the count
+    if (reduceMotion || from.width === 0) {
+        beforeFlight();
         updateCartCount(true);
         return;
     }
@@ -837,7 +1085,7 @@ function flyToCart() {
     flyer.style.height = `${from.height}px`;
     document.body.append(flyer);
 
-    productDialog.close(); // the page and the cart button come into clear view
+    beforeFlight();
 
     const to = cartButton.getBoundingClientRect();
     const moveX = (to.left + to.width / 2) - (from.left + from.width / 2);
@@ -863,10 +1111,49 @@ function flyToCart() {
 }
 
 
+// ========== "Add" on a product card: Adding… → ✓ Added → back to "Add" ==========
+const addStatus = document.getElementById('add-status');
+
+function setCardButton(button, state) {
+    // The card button is small: while loading it keeps "Add" and only the icon becomes a spinner
+    const keys = { idle: 'store.add', loading: 'store.add', added: 'store.added' };
+    button.classList.toggle('is-loading', state === 'loading');
+    button.classList.toggle('is-added', state === 'added');
+    button.setAttribute('aria-disabled', state !== 'idle'); // no double adds
+    button.querySelector('.card-add-label').textContent = t(keys[state]);
+}
+
+function addFromCard(button) {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+
+    const product = allProducts.find((item) => item.id === Number(button.dataset.id));
+    if (!product) return;
+
+    setCardButton(button, 'loading');
+    setTimeout(() => {
+        addToCart(product);
+        setCardButton(button, 'added');
+        addStatus.textContent = t('store.cart.added', { title: product.title });
+
+        // The picture flies from this card (if the card is still on the page)
+        const image = button.closest('.product-card')?.querySelector('.product-media img');
+        if (image && image.isConnected) {
+            flyPictureToCart(image);
+        } else {
+            updateCartCount(true);
+        }
+
+        // Back to "Add" after a moment, so the same product can be added again
+        setTimeout(() => setCardButton(button, 'idle'), 1500);
+    }, 400);
+}
+
+
 // ========== Cart modal ==========
-function createIcon(pathData) {
+function createIcon(pathData, className) {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
+    if (className) svg.setAttribute('class', className);
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS(svgNS, 'path');

@@ -98,13 +98,14 @@ In this screenshot the search says "john hardy" and the sort is "Price: high to 
 - **Error state**: "Could not load products" with a **Try again** button, which shows that it is loading while it retries.
 - **Search** with a **300 ms debounce**: it waits until typing pauses, then searches once.
 - **Category filter** and **sort by price** (low to high, high to low).
+- **Our own drop-down lists**, so the open list looks the same in every browser and on phones (the browser normally draws it in its own style). The real `<select>` stays in the page, hidden, and keeps the value. The new list works with the mouse, touch, keyboard (arrows, `Home` / `End`, `Enter` / `Space`, `Esc`, typing a letter) and screen readers (`role="combobox"` and `role="listbox"`). Without JavaScript, the normal `<select>` shows instead.
 - **Pagination**: 8 products per page, Previous and Next buttons (disabled at the first and last pages), and "Showing 9–16 of 20". Any change to search, filter or sort goes back to page 1.
-
+- **Order of operations**: filter → search → sort → paginate.
 - **Empty state**: `No products match "xyz"`, with a button that clears the filters.
 - **Grid and list views**: one class on the list switches the layout, the buttons use `aria-pressed`, and the choice is saved in `localStorage`.
 - **Product details** in a modal.
 - **Cart**:
-  - Add to cart from the product details, with loading and "Added" feedback on the button. The picture then flies to the cart button.
+  - Add to cart straight from a product card (the **Add** button), or from the product details. Both buttons show loading and "Added" feedback, and the product picture then flies to the cart button.
   - A floating cart button with the number of items.
   - Change quantities, and remove items after a "Remove this item? Yes / No" confirmation.
   - The cart is saved in `localStorage`, and it stays in step across browser tabs.
